@@ -36,7 +36,7 @@ History of `crystalvibe28/dev`: it was created on 2026-08-12 together with `crys
 
 - The version is `<upstream version>+crystalvibe28.<N>`, for example `0.12.0+crystalvibe28.3` (patch 4).
 - It is edited by hand in three places: `version` in `package.json`, and the top-level and `packages[""]` entries in `package-lock.json`.
-- On an upstream merge, the upstream part follows the merged tag. `<N>` is given by the user for each merge; it stayed at `2` from `v0.11.0` to `v0.11.4`, became `3` with `v0.12.0` and stayed `3` for `v0.12.2`, `v0.12.3`, `v0.13.0` and `v0.13.3`. Do not change `<N>` without being told.
+- On an upstream merge, the upstream part follows the merged tag. `<N>` is given by the user for each merge; it stayed at `2` from `v0.11.0` to `v0.11.4`, became `3` with `v0.12.0` and stayed `3` for `v0.12.2`, `v0.12.3`, `v0.13.0`, `v0.13.3` and `v0.13.5`. Do not change `<N>` without being told.
 - Release tags, when asked for, are lightweight tags named `v<version>` on the merge commit in `crystalvibe28/main` (so far `v0.11.0+crystalvibe28.1` and `v0.11.0+crystalvibe28.2`).
 
 ### Merging a custom patch branch
@@ -134,7 +134,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 ### How to read the line ranges
 
 - Ranges are `git blame` attributions: the lines each commit **still owns** at the reference commit named in the section. They are current locations, not the hunks at commit time, and they drift with every upstream merge.
-- Patches merged into `crystalvibe28/main` are measured at `crystalvibe28/main @ bca40fb3c` (upstream base `v0.13.3`).
+- Patches merged into `crystalvibe28/main` are measured at `crystalvibe28/main @ 8bd3929b6` (upstream base `v0.13.5`).
 - Patches that are **not merged** are measured at their own branch tip, which sits on a much older upstream base, so their numbers do not match `crystalvibe28/main`.
 - "merge `<hash>`" marks lines of the same patch that were re-resolved during an upstream merge and are now attributed to that merge commit.
 - To measure one file: `git blame --porcelain <ref> -- <path>`, then collect the final line numbers of the lines attributed to the commit.
@@ -142,17 +142,17 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 ### Overview
 
-| #   | Patch                                  | Branch                                | In `crystalvibe28/main`      | Commits                                                                                                                                                    |
-| --- | -------------------------------------- | ------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Preserve `reasoning_content` on replay | `feat/preserve-reasoning-content`     | No — obsolete, do not merge  | `12f510687`, `49ffac82e`                                                                                                                                   |
-| 2   | Model context window metadata          | `feat/model-context-window`           | Yes                          | `d78a5cc29`, `685a7822e`, `6cdb1dfff`                                                                                                                      |
-| 3   | Context window usage indicator         | `feat/context-window-usage-indicator` | Yes (partly superseded)      | `b8b0e4e6c`, `622272b51`                                                                                                                                   |
-| 4   | Fork version suffix                    | `crystalvibe28/dev`                   | Yes                          | `ac7a62d95`, `f249ab0f4`                                                                                                                                   |
-| 5   | GHCR-only image build workflow         | `crystalvibe28/main`                  | Yes                          | `808e1b4d5`, `036b4d6ba`                                                                                                                                   |
-| 6   | Auto-scroll for streamed responses     | `crystalvibe28/fix`                   | Yes (partly superseded)      | `04846ab3b`                                                                                                                                                |
-| 7   | Analysis group stays active            | `crystalvibe28/fix`                   | Yes (superseded by upstream) | `f82017e24`                                                                                                                                                |
-| 8   | Group-based user visibility            | `feat/group-user-visibility`          | Yes                          | `3656be046`, `dae17c8ff`, `d8be77741`, `aef77fe61`, `fdc4598d4`, `5297d1781`, `4ee44089c`, `6a03dd13d`, `6c8cc8d02`, `6736092e2`, `732bcd0a6`, `f5bccff0f` |
-| 9   | PWA app shell revalidation             | `crystalvibe28/fix`                   | Yes                          | `5b67b4292`                                                                                                                                                |
+| #   | Patch                                  | Branch                                | In `crystalvibe28/main`      | Commits                                                                                                                                                                                                                                  |
+| --- | -------------------------------------- | ------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Preserve `reasoning_content` on replay | `feat/preserve-reasoning-content`     | No — obsolete, do not merge  | `12f510687`, `49ffac82e`                                                                                                                                                                                                                 |
+| 2   | Model context window metadata          | `feat/model-context-window`           | Yes                          | `d78a5cc29`, `685a7822e`, `6cdb1dfff`                                                                                                                                                                                                    |
+| 3   | Context window usage indicator         | `feat/context-window-usage-indicator` | Yes (partly superseded)      | `b8b0e4e6c`, `622272b51`                                                                                                                                                                                                                 |
+| 4   | Fork version suffix                    | `crystalvibe28/dev`                   | Yes                          | `ac7a62d95`, `f249ab0f4`                                                                                                                                                                                                                 |
+| 5   | GHCR-only image build workflow         | `crystalvibe28/main`                  | Yes                          | `808e1b4d5`, `036b4d6ba`                                                                                                                                                                                                                 |
+| 6   | Auto-scroll for streamed responses     | `crystalvibe28/fix`                   | Yes (partly superseded)      | `04846ab3b`                                                                                                                                                                                                                              |
+| 7   | Analysis group stays active            | `crystalvibe28/fix`                   | Yes (superseded by upstream) | `f82017e24`                                                                                                                                                                                                                              |
+| 8   | Group-based user visibility            | `feat/group-user-visibility`          | Yes                          | `3656be046`, `dae17c8ff`, `d8be77741`, `aef77fe61`, `fdc4598d4`, `5297d1781`, `4ee44089c`, `6a03dd13d`, `6c8cc8d02`, `6736092e2`, `732bcd0a6`, `f5bccff0f`, `2ca6d3f08`, `ef8c5c1a3`, `3bd16737a`, `524c25ae1`, `254e72bc7`, `78630d83e` |
+| 9   | PWA app shell revalidation             | `crystalvibe28/fix`                   | Yes                          | `5b67b4292`                                                                                                                                                                                                                              |
 
 ---
 
@@ -244,18 +244,18 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 **Files and line ranges**
 
-`d78a5cc29` (at `crystalvibe28/main @ bca40fb3c`)
+`d78a5cc29` (at `crystalvibe28/main @ 8bd3929b6`)
 
 - `backend/open_webui/models/models.py`: no surviving lines (the field line was rewritten by `6cdb1dfff`)
-- `src/lib/apis/index.ts`: 1820
-- `src/lib/components/workspace/Models/ModelEditor.svelte`: 219 (merge `c3bd1bd51`: 1391-1411 — the Context Window row, re-created in the `v0.13.0` merge in upstream's `ModelSettingsLabel` row style, between the base model row and the Tags row)
+- `src/lib/apis/index.ts`: 1354
+- `src/lib/components/workspace/Models/ModelEditor.svelte`: 237 (merge `bbc932ab1`: 1467-1472, 1474-1490 — the Context Window row, re-created again in the `v0.13.5` merge with upstream's `base-*` colour classes, between the base model row and the Tags row)
 - `src/lib/i18n/locales/*/translation.json` (63 files): key `Context Window` (zh-TW: `上下文窗口`)
 
-`685a7822e` (at `crystalvibe28/main @ bca40fb3c`)
+`685a7822e` (at `crystalvibe28/main @ 8bd3929b6`)
 
-- `backend/open_webui/utils/models.py`: 94-116, 245, 265, 276-279, 340-348
+- `backend/open_webui/utils/models.py`: 92-114, 225, 246, 251-254, 315-323
 
-`6cdb1dfff` (at `crystalvibe28/main @ bca40fb3c`, merged by `0fb55dab3` on 2026-10-12)
+`6cdb1dfff` (at `crystalvibe28/main @ 8bd3929b6`, merged by `0fb55dab3` on 2026-10-12)
 
 - `backend/open_webui/models/models.py`: 156, 166-179
 
@@ -269,6 +269,8 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `v0.13.0` added `ProviderDetails.svelte` (admin-only, read-only): it shows the provider-reported `context_length` from the model's raw entry. It is not editable and does not replace `meta.context_window`. A later change could fall back to it when `context_window` is unset.
 - The locale files conflict on every upstream release that adds or retranslates a neighbouring key. Take upstream's file and re-insert the fork's keys with the fork's values (four keys for patches 2 and 3). `fo-FO` has never had the fork's keys.
 - Downgrading to an official build is safe: `ModelMeta` uses `extra='allow'`.
+- `v0.13.5` replaced arena models with router models (`router: True`, `owned_by: 'router'`). In the override branch of `get_all_models`, upstream's block that restored an arena model's `access_grants`, `model_ids` and `filter_mode` is gone; upstream now keeps a router's own meta (`router_meta`) and lays it over the DB row. The fork's base-meta copy sits right before `model['info'] = custom_model.model_dump(...)`, and the `context_window` fallback right after upstream's `router_meta` update, so a router's own `context_window` wins over the base meta. `get_upstream_context_window` treats router models like any other entry in the model list.
+- `v0.13.5` restyled `ModelEditor.svelte` (`gray-*` → `base-*` classes). The merge took upstream's file and re-created the Context Window row in the new classes.
 - In `ModelMeta`, upstream's `i18n` field sits directly below `context_window`, and `coerce_zero_context_window` sits directly above upstream's `check_image_url` validator (which also covers `background_image_url`). Both spots conflicted when `6cdb1dfff` was merged; keep both sides if they conflict again.
 
 ---
@@ -301,24 +303,24 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 **Files and line ranges**
 
-`b8b0e4e6c` (at `crystalvibe28/main @ bca40fb3c`)
+`b8b0e4e6c` (at `crystalvibe28/main @ 8bd3929b6`)
 
-- `backend/open_webui/utils/middleware.py`: 9, 4061-4076, 4090-4092, 4094-4123, 4126, 4150-4160, 4319, 4323-4334, 4712-4718, 4775-4776, 4849-4850, 4864-4874, 4931-4932, 5067, 5106, 5132, 5173-5174, 5241, 6641, 6656-6658 (merge `ab859ad51`: 5131, 6651; merge `c3bd1bd51`: 4290-4293, upstream's `if continuing: usage = merge_usage(...)` moved above the `chat:completion` event)
-- `src/lib/components/chat/Chat.svelte`: 87-90, 92-93, 522-526, 528-597, 599-604, 607-619, 625-630, 636-666, 669-678, 680-694, 697-699, 705-723, 1033-1034, 1162, 1862, 1891-1895, 1935, 2947, 3225, 3324-3328, 3874, 3928, 3938-3939, 4554, 4940, 4951, 5049, 5067, 5199-5200, 5847, 5915, 6017 (merge `c3bd1bd51`: 1030-1032, 1035-1036, the model-change watcher; 3385-3391, the pending-usage clear in the task reconciliation)
-- `src/lib/components/chat/MessageInput.svelte`: 177, 646-669, 671, 673-676, 679-687, 689-692, 2994-3049
-- `src/lib/components/chat/Messages.svelte`: 42, 239, 279, 328, 392, 409-410, 412-422, 436, 506 (merge `c3bd1bd51`: 567)
-- `src/lib/components/chat/Messages/Message.svelte`: 26, 142
-- `src/lib/components/chat/Messages/MultiResponseMessages.svelte`: 43, 100, 116, 132, 200
+- `backend/open_webui/utils/middleware.py`: 9, 4101-4116, 4130-4132, 4134-4163, 4166, 4187-4197, 4363, 4367-4378, 4756-4762, 4819-4820, 4893-4894, 4908-4918, 4975-4976, 5111, 5150, 5177, 5218-5219, 5286, 6709, 6724-6726 (merge `ab859ad51`: 5176, 6719; merge `c3bd1bd51`: 4328-4331, upstream's `if continuing: usage = merge_usage(...)` moved above the `chat:completion` event)
+- `src/lib/components/chat/Chat.svelte`: 111-114, 116-117, 696-700, 702-771, 773-778, 781-793, 799-804, 810-840, 843-852, 854-868, 871-873, 879-897, 1222-1223, 1389, 2209, 2235-2239, 2278, 3383, 3684, 3806-3810, 4449, 4503, 4513-4514, 5309, 5683, 5694, 5819, 5837, 5968-5969, 6797, 6879, 7018 (merge `c3bd1bd51`: 1219-1221, 1224-1225, the model-change watcher; 3861-3867, the pending-usage clear in the task reconciliation)
+- `src/lib/components/chat/MessageInput.svelte`: 184, 638-643, 649-664, 666, 668-671, 674-682, 684-687, 3083, 3130, 3145 (merge `bbc932ab1`: 644-648, `isArenaModel` with the router-model check; 3077-3082, 3084-3129, 3131-3132, the meter markup re-placed with upstream's `base-*` classes)
+- `src/lib/components/chat/Messages.svelte`: 44, 245, 285, 334, 398, 415-416, 418-428, 442, 512 (merge `c3bd1bd51`: 573)
+- `src/lib/components/chat/Messages/Message.svelte`: 26, 157
+- `src/lib/components/chat/Messages/MultiResponseMessages.svelte`: 47, 105, 121, 137, 205
 - `src/lib/utils/modelContextUsage.ts`: 1-3, 5-22, 24-66, 81-105, 108-132, 140-142 (new; the rest is `622272b51`)
 - `src/lib/utils/modelContextUsage.test.ts`: 1-6, 10-46, 48-74, 76-92, 143 (new; the rest is `622272b51`)
 - `src/lib/i18n/locales/*/translation.json` (63 files): keys `Context Window:`, `Used {{inputTokens}} / {{contextWindow}} tokens`, `Used {{usedPercent}}% ({{remainingPercent}}% remaining)`
 
-`622272b51` (at `crystalvibe28/main @ bca40fb3c`, merged by `06369d6fc` on 2026-10-12)
+`622272b51` (at `crystalvibe28/main @ 8bd3929b6`, merged by `06369d6fc` on 2026-10-12)
 
-- `backend/open_webui/utils/middleware.py`: 4077-4089, 4093, 4289, 4302
+- `backend/open_webui/utils/middleware.py`: 4117-4129, 4133, 4327, 4342
 - `backend/open_webui/utils/response.py`: no surviving lines (superseded by upstream's `merge_usage`, see "Status")
-- `src/lib/components/chat/Chat.svelte`: 91, 527, 598, 605-606, 620-624, 631-635, 667-668, 679, 695-696, 700-704
-- `src/lib/components/chat/MessageInput.svelte`: 87-91, 670, 672, 677-678, 688
+- `src/lib/components/chat/Chat.svelte`: 115, 701, 772, 779-780, 794-798, 805-809, 841-842, 853, 869-870, 874-878
+- `src/lib/components/chat/MessageInput.svelte`: 87-91, 665, 667, 672-673, 683
 - `src/lib/utils/modelContextUsage.ts`: 4, 23, 67-80, 106-107, 133-139
 - `src/lib/utils/modelContextUsage.test.ts`: 7-9, 47, 75, 93-142
 - `scripts/test-model-context-usage.py`: 1-16, 18-73 (new; standalone `unittest`, standard library only; merge `c3bd1bd51`: 17, `usage_counter` added to the extracted names)
@@ -349,6 +351,13 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - Call sites that conflicted in the `v0.13.3` merge:
   - `middleware.py`, non-streaming: upstream prepends `metadata['initial_output']` to `response_output` right above the `chat:completion` event, where the fork computes `usage`. Upstream's line comes first, then the fork's `usage = normalize_usage(...)` and `if continuing:` block.
   - `if (done)` in `chatCompletionEventHandler`: upstream's new `message.meta = { ...message.meta, response_ended_at: ... }` comes first, then the fork's commit / settle calls, all before the early returns.
+- Call sites that conflicted in the `v0.13.5` merge:
+  - Upstream removed context compaction (`clearContextCompaction`, `contextCompactions`). In `chat:tasks:cancel` the fork's `clearPendingModelContextUsage(...)` now follows upstream's `bridgeCancellations` call; in `if (done)` the commit / settle calls follow `response_ended_at`, still before the early returns. The live estimate (`contextUsage.ts`, `captureUsageCheckpoint`) stays.
+  - `initEmbeddedDraft`: upstream renamed `terminalContext` to `machineContext`. `clearModelContextUsage()` comes first, then `machineContext = embeddedDraft?.machineContext ?? null;`.
+  - `loadChat`: upstream's `cachedHistory = cached ? {...} : null;` comes right after `sanitizeHistory(history);`, then the fork's `hydrateModelContextUsage()` and `beginModelContextUsage` block.
+  - `MessageInput.svelte`: upstream's `statusContextUsage` is now a `writable` store set by `$: statusContextUsage.set(...)`; the fork's `modelContext*` declarations follow it. `isArenaModel` also treats router models (`owned_by === 'router'` or `router === true`) as arena, because a router picks the model per message. The meter sits inside upstream's `{#if $models !== null}`, before the `ModelSelector` div, and uses `base-*` classes (`outline-base-600/400`, `text-base-100`) since upstream moved the whole frontend from `gray-*` to `base-*`.
+  - `middleware.py`, non-streaming: upstream added `has_upcoming_reply` (subagents) to the `chat:completion` event. The fork's `usage = normalize_usage(...)` and `if continuing:` block stay before upstream's `from open_webui.utils.subagents import has_upcoming_reply`; the event carries both `usage` and `has_upcoming_reply`.
+  - Upstream dropped the `Context usage` key from every locale; the fork's four keys were re-inserted into the 63 locale files that carry them.
 - The frontend still adds `stream_options.include_usage` only when `capabilities.usage === true`. Since before `v0.12.3` upstream also adds it in `main.py` when `capabilities.usage` is truthy, so the frontend condition is now redundant but harmless.
 - After an upstream merge, run `npx vitest run src/lib/utils/modelContextUsage.test.ts` and `python scripts/test-model-context-usage.py`. The script extracts named functions from `response.py` and `middleware.py` with `ast`; when upstream adds a helper those functions call (as `usage_counter` in `v0.13.0`), add its name to the list.
 
@@ -359,7 +368,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 **What it changes**
 
 - The version is `<upstream version>+crystalvibe28.<N>`, hand-edited in three places: `package.json` (`version`) and `package-lock.json` (top level and `packages[""]`). `pyproject.toml` and `CHANGELOG.md` are not touched.
-- Current value on `crystalvibe28/main`: `0.13.3+crystalvibe28.3`.
+- Current value on `crystalvibe28/main`: `0.13.5+crystalvibe28.3`.
 - Releases were tagged with lightweight tags on the merge commit: `v0.11.0+crystalvibe28.1`, `v0.11.0+crystalvibe28.2`.
 
 **Why**
@@ -375,11 +384,11 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `ac7a62d95` (2026-08-14) `chore(release): bump version to 0.11.0+crystalvibe28.1`
 - `f249ab0f4` (2026-08-14) `chore(release): bump version to 0.11.0+crystalvibe28.2`
 
-**Files and line ranges** (at `crystalvibe28/main @ bca40fb3c`)
+**Files and line ranges** (at `crystalvibe28/main @ 8bd3929b6`)
 
 - `package.json`: 3
 - `package-lock.json`: 3, 9
-- These lines are now attributed to merge `bca40fb3c` (`Merge tag 'v0.13.3'`), where the suffix was re-applied with `<N>` kept at `3`. (`<N>` went from `2` to `3` in merge `cbd352c23`, `v0.12.0`.)
+- These lines are now attributed to merge `bbc932ab1` (`Merge tag 'v0.13.5'`), where the suffix was re-applied with `<N>` kept at `3`. (`v0.13.4` was never merged.) (`<N>` went from `2` to `3` in merge `cbd352c23`, `v0.12.0`.)
 
 **Merge notes**
 
@@ -411,7 +420,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `808e1b4d5` (2026-08-29) `ci: simplify GHCR image build workflow`
 - `036b4d6ba` (2026-08-29) `ci: rename Docker image build workflow`
 
-**Files and line ranges** (at `crystalvibe28/main @ bca40fb3c`)
+**Files and line ranges** (at `crystalvibe28/main @ 8bd3929b6`)
 
 `808e1b4d5`
 
@@ -435,7 +444,8 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `v0.12.3` changed no workflow.
 - `v0.13.0` changed only `release-pypi.yml` (Python 3.11 → 3.12). Git applied it to `release-pypi.disabled`, which stays disabled; nothing was needed in `docker-image-build.yaml`.
 - `v0.13.3` pinned every action to an exact version (for example `actions/checkout@v5.1.0`) and added `.github/workflows/actions.lock`, a data file no workflow reads. `docker.yaml` came back as a modify/delete conflict and stayed deleted; the merge pinned the four actions of `docker-image-build.yaml` to the same versions (`checkout@v5.1.0`, `setup-buildx-action@v3.12.0`, `login-action@v3.7.0`, `build-push-action@v5.4.0`). The pins in the other workflows landed in the `*.disabled` files.
-- A new upstream workflow is active by default. `regression.yaml` (upstream, 2026-09-05) is currently active; it only triggers on pull requests to `main` / `dev`.
+- A new upstream workflow is active by default. `regression.yaml` (upstream, 2026-09-05) was active until upstream renamed it to `regression.disabled` itself in `v0.13.5` (`27b82831a`).
+- `v0.13.5` also changed `backend.yaml` (landed in `backend.disabled`, which stays disabled) and `actions.lock`; nothing was needed in `docker-image-build.yaml`.
 - `codespell.disabled`, `lint-backend.disabled` and `lint-frontend.disabled` were disabled by upstream, not by this fork.
 
 ---
@@ -463,9 +473,9 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 - `04846ab3b` (2026-09-21) `fix(chat): restore auto-scroll for streamed responses`
 
-**Files and line ranges** (at `crystalvibe28/main @ bca40fb3c`)
+**Files and line ranges** (at `crystalvibe28/main @ 8bd3929b6`)
 
-- `src/lib/components/chat/MessageInput.svelte`: 1062
+- `src/lib/components/chat/MessageInput.svelte`: 1054
 - `src/lib/components/chat/chatScroll.test.ts`: 1-22, 24-35, 55-74, 79-83 (new; merge `ec3b1c2c1`: 23, 36-54; merge `c3bd1bd51`: 75-78)
 - `src/lib/components/chat/Chat.svelte`: no surviving lines (the added `scheduleResponseScrollToBottom();` call was replaced by upstream's `autoScrollToBottom`)
 
@@ -498,7 +508,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 - `f82017e24` (2026-09-21) `fix(chat): keep analysis groups active during reasoning`
 
-**Files and line ranges** (at `crystalvibe28/main @ bca40fb3c`)
+**Files and line ranges** (at `crystalvibe28/main @ 8bd3929b6`)
 
 - `src/lib/components/chat/Messages/Markdown/ConsecutiveDetailsGroup.svelte`: no surviving lines (replaced by upstream's implementation)
 - `src/lib/components/chat/Messages/Markdown/ConsecutiveDetailsGroup.test.ts`: 1-63 (new)
@@ -538,6 +548,8 @@ Enforcement happens at three layers:
    - Shared chat events (`aef77fe61`): an `events` payload with `shared: True` that carries `user_id` or `user` (typing, and the reply events mirrored to the `chat:{id}` room) is no longer broadcast to the room. `_emit_shared_chat` sends each session in the room its own copy through `sanitize_user_payload`, so a viewer who may not see the acting user gets `user: null` and `user_id: ''`; the frontend already ignores a typing event without a user. Sessions come from the local room plus, with the Redis manager, the `chat_ids` index in `SESSION_POOL`. Each viewer's policy is cached for `SHARED_CHAT_POLICY_TTL` (5 seconds), because a streamed reply produces several events per second. `events` payloads without those fields, such as `chat:access` and every non-shared event, pass through unchanged.
    - Shared chat presence (`6c8cc8d02`): upstream's `chat:presence` event (`publish_chat_presence`, `v0.12.3`) lists every viewer of a shared chat as `{id, name}` in `data.data.users`. It takes the same per-viewer path, so each viewer's list keeps only the users they may see.
    - Note presence (`732bcd0a6`): upstream's `note:presence` event (`publish_note_presence`, `v0.13.0`) lists every viewer of a note as `{id, name, …location}` in `users`, sent to the `note:{id}` room. It now takes the `events:note` path: recipients are the room's sessions plus the sessions with the note in `SESSION_POOL[sid]['note_ids']`, each must still be able to read the note, and each gets a copy whose `users` list keeps only the users they may see.
+   - Note room events (`2ca6d3f08`): since `v0.13.5` upstream sends `note:presence` and `note:updated` as the generic `events` event (`{'data': {'type': …}}`) to the `note:{id}` room. Every `events` emit whose target is a `note:` room now takes the same path. A `note:updated` that carries the full note keeps its `data` intact (the note is a resource), while its `user_id` and `access_grants` are sanitised. One that carries a saved `page` (from the Yjs save) gets the page back unchanged, so mention rewriting never reaches the editor's copy of the content.
+   - `enter_room_for_users` (`ef8c5c1a3`) puts every session of an added user into the channel room, local or on another worker (`get_session_ids_by_user_ids`), and records the channel in `SESSION_POOL`.
 
 Supporting changes:
 
@@ -558,13 +570,18 @@ Supporting changes:
   - `GET /users/groups?include_inherited=true` ignores the flag for non-admins, so inherited parent groups are not listed.
   - `require_channel_user_ids_visible` checks a group's members with `include_inherited=True`, because `Channels._collect_unique_user_ids` (upstream) adds the members of child groups too.
   - `model_response_handler`: in an open channel the model gets real names only for the users in `UserVisibility.common()`. Everyone else is `User 1`, `User 2`, … (stable within the thread) and user mentions become `@Unknown`, because the reply is read by people outside the caller's groups. Private channels and DMs keep real names.
+- Plain-string identities outside the sanitiser's field names (`v0.13.5` audit):
+  - `GET /folders/{id}/users` (`3bd16737a`) returns `{id, name, count}` for each participant of a shared folder; non-admins only get the users they can see.
+  - Inbox previews (`524c25ae1`): `hydrate(rows, db, viewer)` in `utils/inbox.py` turns mentions into plain names (`replace_mentions`, and `<@U:id>` → `@name` for chat mentions). It now runs `sanitize_user_payload` on the text first, with the viewer's group-based visibility, so a hidden user becomes `@Unknown`. Both callers in `routers/notifications.py` pass `viewer=user`.
+  - `GET /templates/{machine_id}/instances` (`78630d83e`) names the owner of each machine instance (`label` for a user instance, `user_name` for a chat instance); both are `None` when the owner is hidden.
+- `254e72bc7`: `POST /automations/{id}/access/update` and `POST /templates/{machine_id}/access` pass `existing_grants`, so a non-admin's save keeps grants they cannot see.
 - `4ee44089c`:
   - `GET /chats/all` is an NDJSON stream, which the middleware does not buffer. `generate_chat_export_ndjson(user)` sanitises each chat for non-admins; a cloned shared chat, or one that others replied to, carries `user` / `user_id` on its messages.
   - Calendar events: `_filter_event_attendees` in `routers/calendar.py` rejects (404) attendees the caller cannot see, on create and update, and re-appends attendees that are already on the event but hidden from the caller.
 - `6a03dd13d` — frontend, for the shapes the sanitiser produces:
   - `UserMessage.svelte`: `authorId` uses `??`, so an empty `user_id` (hidden author) no longer falls back to the chat owner.
   - `ChannelItem.svelte`: the sidebar DM avatar carries `channel_id`.
-  - `RecursiveFolder.svelte`: only a missing `user_id` marks a shared-folder chat as the viewer's own; an empty one does not.
+  - `RecursiveFolder.svelte`: only a missing `user_id` marks a shared-folder chat as the viewer's own; an empty one does not. Since `v0.13.5` this rule lives in `markFolderRead` in `src/lib/stores/folderStates.ts`.
 
 **Why**
 
@@ -580,6 +597,7 @@ Supporting changes:
 - The owner then restated the rule with admins visible to everyone, as long as normal use is not affected; see "What it changes".
 - `6c8cc8d02` and `6736092e2` close two paths that upstream `v0.12.3` opened, found while analysing that merge (2026-10-17): shared chat presence sent every viewer's id and name to the whole room, and the new workspace search showed the authors of public-channel messages to users outside their groups. Both were confirmed with a throwaway script against a temporary SQLite database before and after the fix.
 - `732bcd0a6` and `f5bccff0f` close two paths that upstream `v0.13.0` opened, found while analysing that merge (2026-11-05): note presence sent every viewer's id and name to everyone who has a note open (a publicly readable note joins people from different groups), and the new comment threads offered every user who can open the resource as a mention candidate, which for a public model, prompt or note is every account. The presence leak was confirmed with a throwaway script against a temporary SQLite database before the fix; after the fix that script and the mention checks pass. Comment authors (`user`, `user_id`), notification actors (`actor`, `actor_id`) and `<@U:…>` mentions in comment text were already handled by the sanitiser, and the `comments:changed` / `notifications:changed` socket signals carry no identities.
+- The last six commits come from an audit of the patch against upstream `v0.13.5` (2026-12-01), decided with the owner to land after the merge as separate commits. Upstream had moved note events to the generic `events` event, which skipped the per-viewer path, so note presence again listed every viewer and `note:updated` carried the owner and grants. Three new responses carried names as plain strings (shared folder participants, inbox previews, machine instances). Two new sharing endpoints dropped grants the caller could not see. `enter_room_for_users` had called a function that no longer exists since the `v0.13.0` merge; the exception was swallowed, so an added channel member only joined the room after reconnecting. Each fix was confirmed with a throwaway script with mocked stores, which failed before the fix and passed after it.
 
 **Branch:** `feat/group-user-visibility`
 
@@ -597,66 +615,72 @@ Supporting changes:
 - `6736092e2` (2026-10-18) `fix: hide search result authors outside the viewer's scope`
 - `732bcd0a6` (2026-11-06) `fix: sanitize note presence for each viewer`
 - `f5bccff0f` (2026-11-06) `fix: limit comment mentions to users the author can see`
+- `2ca6d3f08` (2026-12-01) `fix: sanitize note room events for each viewer`
+- `ef8c5c1a3` (2026-12-01) `fix: join channel rooms for every session of an added user`
+- `3bd16737a` (2026-12-01) `fix: list only visible participants of a shared folder`
+- `524c25ae1` (2026-12-01) `fix: hide mentions of hidden users in inbox previews`
+- `254e72bc7` (2026-12-01) `fix: keep hidden grants when updating automation and machine sharing`
+- `78630d83e` (2026-12-01) `fix: hide machine instance owners outside the viewer's scope`
 
-**Files and line ranges** (at `crystalvibe28/main @ bca40fb3c`)
+**Files and line ranges** (at `crystalvibe28/main @ 8bd3929b6`)
 
 `3656be046` — core
 
 - `backend/open_webui/utils/user_visibility.py`: 1-5, 27-31, 37-46, 48-69, 71-82, 85-86, 88-98, 100-104, 106-107, 109-112, 114-126 (new)
 - `backend/open_webui/utils/user_visibility_middleware.py`: 1-98 (new)
 - `backend/open_webui/utils/user_visibility_payload.py`: 1-27, 29, 34-42, 44-45, 48-49, 52-55, 60-81, 84-88, 99-102, 104-124, 127-128, 132-134, 136-148 (new; merge `1de5f4cbd`: 46-47, `'app'` added to the exempt roles)
-- `backend/open_webui/utils/access_control/__init__.py`: 327-328, 335, 365 (merge `c3bd1bd51`: 233, 288-326, 329-334, 336-337, 340-364, 366, 374, 377-385, 388 — the rewrite on top of upstream's `v0.13.0` policy: `_filter_access_grants_by_policy`, `separate_hidden_access_grants`, and the `existing_grants` wrappers `filter_allowed_access_grants` / `validate_access_grants`)
-- `backend/open_webui/main.py`: 224, 774-775
-- `backend/open_webui/socket/main.py`: 63-64, 110-126, 145, 148-283, 285-307, 351, 369, 385, 771-777, 810-811, 898, 936, 947, 1027, 1313, 1541 (merge `cbd352c23`: 807)
-- `backend/open_webui/tools/builtin.py`: 30, 1962-1968, 1994, 1996-1998, 2001-2005, 2044-2050, 2087-2089, 2114-2120, 2172-2181
+- `backend/open_webui/utils/access_control/__init__.py`: 330-331, 338, 368 (merge `c3bd1bd51`: 236, 291-329, 332-337, 339-340, 343-367, 369, 377, 380-385, 388-390, 393 — the rewrite on top of upstream's `v0.13.0` policy: `_filter_access_grants_by_policy`, `separate_hidden_access_grants`, and the `existing_grants` wrappers `filter_allowed_access_grants` / `validate_access_grants`)
+- `backend/open_webui/main.py`: 226, 776-777
+- `backend/open_webui/socket/main.py`: 63-64, 110-126, 145, 150-181, 184-196, 207-276, 278-295, 297-319, 363, 381, 397, 783-789, 822-823, 910, 948, 959, 1062, 1346, 1563 (merge `bbc932ab1`: 277, `has_note_access` in `_privacy_policy`)
+- `backend/open_webui/tools/builtin.py`: 2128-2134, 2160, 2162-2164, 2167-2171, 2210-2216, 2253-2255, 2280-2286, 2338-2347
 
 `3656be046` — routers
 
-- `backend/open_webui/routers/users.py`: 17, 19, 23, 25-26, 28, 52, 150, 158, 160-162, 802-805, 807-810, 812-813, 816, 846-857, 861, 866, 868, 899-902, 904-905
-- `backend/open_webui/routers/channels.py`: 65, 154-166, 169-193, 253, 260-261, 270, 310-316, 373-375, 475-477, 485, 518-526, 619-621, 636, 639, 643-645, 756-757, 1219-1221, 1314-1315, 1325-1327, 1394-1397, 1410-1411, 1500-1503, 1869-1872 (merge `c3bd1bd51`: 891, `existing_grants=` in `update_channel_access_by_id`; merge `bca40fb3c`: 1185-1193, 1202, 1207, the per-recipient visibility check in `send_notification` moved in front of upstream's Tether push, which now sends the sanitised `content`)
-- `backend/open_webui/routers/knowledge.py`: 36, 52-53, 1251, 1319-1326, 1328
+- `backend/open_webui/routers/users.py`: 16, 18, 22, 24-25, 27, 52, 168, 176, 178-180, 809-812, 814-817, 819-820, 823, 853-864, 868, 873, 875, 905-908, 910-911
+- `backend/open_webui/routers/channels.py`: 64, 153-165, 168-192, 252, 259-260, 269, 309-315, 372-374, 474-476, 484, 517-525, 618-620, 635, 638, 642-644, 755-756, 1218-1220, 1318-1319, 1329-1331, 1398-1401, 1414-1415, 1504-1507, 1873-1876 (merge `c3bd1bd51`: 890, `existing_grants=` in `update_channel_access_by_id`; merge `bca40fb3c`: 1184-1192, 1201, 1206, the per-recipient visibility check in `send_notification` moved in front of upstream's Tether push, which now sends the sanitised `content`)
+- `backend/open_webui/routers/knowledge.py`: 36, 58-59, 1279, 1347-1354, 1356
 - `backend/open_webui/routers/groups.py`: 33, 127-128
-- `backend/open_webui/routers/auths.py`: 1144-1150
-- `backend/open_webui/routers/models.py`: 1255
-- `backend/open_webui/routers/notes.py`: 641
+- `backend/open_webui/routers/auths.py`: 1154-1160
+- `backend/open_webui/routers/models.py`: 1281
+- `backend/open_webui/routers/notes.py`: 712
 - `backend/open_webui/routers/prompts.py`: 458
 - `backend/open_webui/routers/skills.py`: 438
-- `backend/open_webui/routers/tools.py`: 769
+- `backend/open_webui/routers/tools.py`: 815
 - `backend/open_webui/routers/calendar.py`: no surviving lines (merge `c3bd1bd51`: 463-468, the `validate_access_grants` call in `update_calendar_access_by_id`)
-- `backend/open_webui/routers/chats.py`: 2254
-- `backend/open_webui/routers/folders.py`: 548
+- `backend/open_webui/routers/chats.py`: 2376
+- `backend/open_webui/routers/folders.py`: 655
 - In knowledge, models, notes, prompts, skills, tools, chats and folders the listed line is the `existing_grants=` argument of the `validate_access_grants` call in the `/access/update` endpoint; git attributes it to `3656be046` because the text is unchanged.
 
 `3656be046` — models
 
 - `backend/open_webui/models/knowledge.py`: 30, 288-298, 303
-- `backend/open_webui/models/models.py`: 21, 530-540, 545
+- `backend/open_webui/models/models.py`: 21, 533-543, 548
 - `backend/open_webui/models/prompts.py`: 21, 305-314, 320
 - `backend/open_webui/models/skills.py`: 296-305, 311 (merge `cbd352c23`: 16)
 
 `3656be046` — frontend
 
 - `src/lib/apis/users/index.ts`: 338, 341-344, 529, 532-535
-- `src/routes/+layout.svelte`: 954 (merge `bca40fb3c`: 969-971, the channel notification icon with `?channel_id=` and the `/user.png` fallback, now inside upstream's `notify(...)`)
-- `src/lib/components/channel/Channel.svelte`: 250, 293
+- `src/routes/+layout.svelte`: 714 (merge `bca40fb3c`: 729-731, the channel notification icon with `?channel_id=` and the `/user.png` fallback, now inside upstream's `notify(...)`)
+- `src/lib/components/channel/Channel.svelte`: 256, 299
 - `src/lib/components/channel/ChannelInfoModal/UserList.svelte`: 272-278, 281
-- `src/lib/components/channel/MessageInput.svelte`: 1013
-- `src/lib/components/channel/MessageInput/MentionList.svelte`: no surviving lines (merge `c3bd1bd51`: 278, the user avatar with `?channel_id=`; merge `bca40fb3c`: 8, the `user` store import merged into upstream's store import line)
-- `src/lib/components/channel/Messages.svelte`: 105
-- `src/lib/components/channel/Messages/Message.svelte`: 383, 426, 430, 434-439, 454 (merge `1de5f4cbd`: 545; merge `c3bd1bd51`: 505-506, 508, 512-517, the author avatar branch with `channelId`, `?channel_id=` and the `/user.png` fallback; merge `f1f2b8738`: 686-691, the message body `Markdown` with `channelId`)
+- `src/lib/components/channel/MessageInput.svelte`: 1033
+- `src/lib/components/channel/MessageInput/MentionList.svelte`: no surviving lines (merge `c3bd1bd51`: 279, the user avatar with `?channel_id=`; merge `bca40fb3c`: 8, the `user` store import merged into upstream's store import line)
+- `src/lib/components/channel/Messages.svelte`: 111
+- `src/lib/components/channel/Messages/Message.svelte`: 397, 440, 444, 448-453, 468 (merge `1de5f4cbd`: 559; merge `c3bd1bd51`: 519-520, 522, 526-531, the author avatar branch with `channelId`, `?channel_id=` and the `/user.png` fallback; merge `f1f2b8738`: 695-700, the message body `Markdown` with `channelId`)
 - `src/lib/components/channel/Messages/Message/ProfilePreview.svelte`: 21 (merge `1de5f4cbd`: 65)
-- `src/lib/components/channel/Messages/Message/UserStatus.svelte`: 32 (merge `cbd352c23`: 91)
+- `src/lib/components/channel/Messages/Message/UserStatus.svelte`: 35 (merge `cbd352c23`: 94)
 - `src/lib/components/channel/Messages/Message/UserStatusLinkPreview.svelte`: 9, 22-24, 26-30, 32-34, 36, 59 (merge `1de5f4cbd`: 43-44)
-- `src/lib/components/channel/Navbar.svelte`: 118
+- `src/lib/components/channel/Navbar.svelte`: 115
 - `src/lib/components/channel/Thread.svelte`: 107, 146
 - `src/lib/components/chat/Messages/Markdown.svelte`: 34-35, 43, 76-79
-- `src/lib/components/chat/Messages/Markdown/MarkdownInlineTokens/MentionToken.svelte`: 22, 30, 137 (merge `1de5f4cbd`: 5-6, 10, 126, 183)
+- `src/lib/components/chat/Messages/Markdown/MarkdownInlineTokens/MentionToken.svelte`: 22, 34, 142 (merge `1de5f4cbd`: 5-6, 10, 131, 190)
 - `src/lib/components/layout/Sidebar/ChannelItem.svelte`: one unused import removed; no added lines
 
 `dae17c8ff`
 
-- `backend/open_webui/models/groups.py`: 326-330
-- `backend/open_webui/routers/users.py`: 143, 149
+- `backend/open_webui/models/groups.py`: 334-338
+- `backend/open_webui/routers/users.py`: 161, 167
 - `backend/open_webui/utils/user_visibility.py`: 84 (the rest was folded into `is_open_channel` by `5297d1781`)
 - `src/lib/apis/users/index.ts`: 205-206, 214
 - `src/lib/components/channel/MessageInput/MentionList.svelte`: 60, 75-87
@@ -667,7 +691,7 @@ Supporting changes:
 
 `aef77fe61`
 
-- `backend/open_webui/socket/main.py`: 106-109, 129-132, 138-144, 308-350
+- `backend/open_webui/socket/main.py`: 106-109, 129-132, 138-144, 320-362
 
 `fdc4598d4`
 
@@ -677,19 +701,20 @@ Supporting changes:
 `5297d1781`
 
 - `backend/open_webui/utils/user_visibility.py`: 6-26, 32-36, 47, 70, 83, 87, 99, 105, 108, 113
-- `backend/open_webui/routers/users.py`: 159, 179-180
-- `backend/open_webui/routers/channels.py`: 64, 167-168, 1316-1324, 1408, 1435. It also removes the "no group, public channel" early return from `get_channel_visible_user_ids`.
+- `backend/open_webui/routers/users.py`: 177, 197-198
+- `backend/open_webui/routers/channels.py`: 63, 166-167, 1320-1328, 1412, 1439. It also removes the "no group, public channel" early return from `get_channel_visible_user_ids`.
 
 `4ee44089c`
 
-- `backend/open_webui/routers/chats.py`: 53-54, 1073, 1081-1083, 1087, 1097-1102, 1115
+- `backend/open_webui/routers/chats.py`: 66-67, 1119, 1127-1129, 1133, 1143, 1145, 1147, 1160 (merge `bbc932ab1`: 1144, 1146, the per-chat branch inside the loop over upstream's `chat_responses()`)
 - `backend/open_webui/routers/calendar.py`: 30, 85-96, 296-297, 353-355
 
 `6a03dd13d`
 
-- `src/lib/components/chat/Messages/UserMessage.svelte`: 76-77
-- `src/lib/components/layout/Sidebar/ChannelItem.svelte`: no surviving lines (merge `1de5f4cbd`: 96, 98 — upstream moved the DM avatar out of the link and wrapped it in `ProfilePreview`; the merge re-added `channelId` and `?channel_id=` there)
-- `src/lib/components/layout/Sidebar/RecursiveFolder.svelte`: 173, 422
+- `src/lib/components/chat/Messages/UserMessage.svelte`: 77-78
+- `src/lib/components/layout/Sidebar/ChannelItem.svelte`: no surviving lines (merge `1de5f4cbd`: 94, 96 — upstream moved the DM avatar out of the link and wrapped it in `ProfilePreview`; the merge re-added `channelId` and `?channel_id=` there)
+- `src/lib/components/layout/Sidebar/RecursiveFolder.svelte`: no surviving lines (upstream moved the read-state code to `stores/folderStates.ts` in `v0.13.5`)
+- `src/lib/stores/folderStates.ts`: no lines of its own (merge `bbc932ab1`: 329-330, the `user_id == null` rule in `markFolderRead`)
 
 `6c8cc8d02`
 
@@ -697,15 +722,41 @@ Supporting changes:
 
 `6736092e2`
 
-- `backend/open_webui/routers/search.py`: 6, 21, 174-185, 190, 197-200, 479-481, 485
+- `backend/open_webui/routers/search.py`: 7, 23, 176-187, 192, 199-202, 484-486, 490
 
 `732bcd0a6`
 
-- `backend/open_webui/socket/main.py`: 146-147, 284
+- `backend/open_webui/socket/main.py`: no surviving lines (rewritten by `2ca6d3f08`)
 
 `f5bccff0f`
 
-- `backend/open_webui/routers/comments.py`: 21, 56-64, 100, 110, 184, 271, 332
+- `backend/open_webui/routers/comments.py`: 21, 61-69, 105, 115, 189, 276, 337
+
+`2ca6d3f08`
+
+- `backend/open_webui/socket/main.py`: 146-149, 182-183, 197-206, 296
+
+`ef8c5c1a3`
+
+- `backend/open_webui/socket/main.py`: 819
+
+`3bd16737a`
+
+- `backend/open_webui/routers/folders.py`: 45, 984-986
+
+`524c25ae1`
+
+- `backend/open_webui/utils/inbox.py`: 279, 283-291, 328, 338
+- `backend/open_webui/routers/notifications.py`: 63, 142
+
+`254e72bc7`
+
+- `backend/open_webui/routers/automations.py`: 617
+- `backend/open_webui/routers/templates.py`: 135, 137-142
+
+`78630d83e`
+
+- `backend/open_webui/routers/templates.py`: 11, 178-179, 187, 190
 
 **Merge notes**
 
@@ -714,10 +765,17 @@ Supporting changes:
 - Since `v0.12.3` also check the global search (`Ctrl+K`): a message by a user outside the viewer's groups in a public channel is titled `Unknown User`, and two viewers of the same shared chat from different groups do not see each other in the presence list.
 - Since `v0.13.0` also check: two viewers of a public note from different groups do not see each other in the note's presence avatars; with Comments enabled (`ENABLE_COMMENTS`), the `@` picker in a comment on a public model lists only same-group users and admins; and the sharing dialog of a model shared by an admin with another group keeps that grant after a non-admin owner saves it.
 - Since `v0.13.3` also check, with the Tether desktop client and notifications on: a message in a public channel from a user outside the viewer's groups produces no push, and a mention of such a user arrives as `@Unknown`.
+- Since `v0.13.5` also check:
+  - Two viewers of a public note from different groups: neither sees the other in the presence avatars, and live edits still reach both, with mentions intact.
+  - The participant filter of a shared folder lists only visible users.
+  - An inbox comment or mention notification that mentions a hidden user shows `@Unknown`.
+  - Adding a user to a channel makes the channel's messages reach them live, without a reload.
+  - A machine template shared with a non-admin: the instance list shows "Deleted user" instead of the name of a hidden owner, and saving the template's sharing keeps the grants that non-admin cannot see. The same applies to automation sharing.
 - The second-audit commits were checked by reading the code, by a throwaway script against `sanitize_user_payload` / `UserVisibility.load`, and by `npm run build`. They were not exercised against a running server.
 - Upstream code added later is not covered automatically:
   - A new endpoint or socket event that returns user data needs an explicit check. The sanitiser only recognises the field names listed above.
-  - A new endpoint that replaces stored grants (`validate_access_grants`, or `filter_allowed_access_grants` on an existing resource) must pass `existing_grants`. `v0.13.0` added two such endpoints without a conflict (`update_channel_access_by_id`, `update_calendar_access_by_id`); the merge added the argument by hand.
+  - A new endpoint that replaces stored grants (`validate_access_grants`, or `filter_allowed_access_grants` on an existing resource) must pass `existing_grants`. `v0.13.0` added two such endpoints without a conflict (`update_channel_access_by_id`, `update_calendar_access_by_id`); the merge added the argument by hand. `v0.13.5` added two more (`update_automation_access_by_id`, templates `set_shares`), fixed in `254e72bc7`.
+  - A response that names users as plain strings, or in a list without `role`, is not recognised by the sanitiser: `GET /comments/mentions`, `GET /folders/{id}/users`, the inbox `preview`, the machine instance list and the workspace search titles filter by hand.
   - A response that is not `application/json` (NDJSON, SSE, a download) skips the middleware. The two that carry identities sanitise by hand: the chat export in `routers/chats.py` and the pending-file stream in `routers/knowledge.py`.
   - A new input that takes user ids (like calendar `attendees`) needs its own `visibility.require_user` check; the grant filter only covers `access_grants`.
 - `model_response_handler` in `routers/channels.py` is upstream code with the fork's naming woven in (`author_label`, the `is_open_channel` switch, `visibility.filter_users`). If upstream rewrites how the thread history is built, re-apply all three, or a public-channel reply can name users its readers may not see. The chat completion it starts still runs as the caller, so a model system prompt that uses `{{USER_NAME}}` is outside this protection.
@@ -725,7 +783,7 @@ Supporting changes:
 - `app.add_middleware(UserVisibilityMiddleware)` must stay registered before `CompressMiddleware`, so it sees uncompressed JSON.
 - Both `sio = socketio.AsyncServer(...)` constructors (Redis and non-Redis) must stay `PrivacyAsyncServer`. Since `v0.12.0` the Redis one picks its manager class through `WEBSOCKET_REDIS_ROOM_CHANNELS` (`AsyncRedisRoomChannelManager`). `PrivacyAsyncServer` with that manager has not been tested.
 - `SESSION_POOL` entries must be written by merging into the existing entry (`{**(SESSION_POOL.get(sid) or {}), **…}`) in `connect`, `user_join` and `heartbeat`. Upstream rebuilds the entry and keeps only `chat_ids`, which drops the `channel_ids` and `note_ids` that `PrivacyAsyncServer` uses to find recipients on other workers. These three spots conflicted in the `v0.12.0` merge; keep upstream's `token` in `save_session` and its `LOCAL_AUTHENTICATED_SIDS.add(sid)`.
-- `enter_room_for_users` uses upstream's permission loop (`028dab8f1`: users without the Channels permission do not join) with the fork's `get_session_ids_by_user_id` lookup and `remember_session_resource` call.
+- `enter_room_for_users` uses upstream's permission loop (`028dab8f1`: users without the Channels permission do not join) with the fork's cross-worker lookup and `remember_session_resource` call. The lookup is `get_session_ids_by_user_ids([user.id])` since `ef8c5c1a3`. From the `v0.13.0` merge until then it called `get_session_ids_by_user_id`, which upstream had removed; the `NameError` was swallowed by the function's `except`. `ruff check` reports such names as F821.
 - Nested groups (`v0.12.0`, `d4c561d9f`). Upstream's access checks count inherited membership (`include_inherited=True`), but this patch deliberately keeps direct membership (decided 2026-10-12): `UserVisibility.load`, the group check in `require_channel_user_ids_visible`, the unconditional `member_id` filter in `Groups.get_groups` and `GET /users/groups` all use it, so the sharing dialog, the grant filter and the sanitiser agree with each other. The one place that expands inheritance is the member check in `require_channel_user_ids_visible`, and only to refuse: inviting a parent group would add child-group members the caller cannot see. Nothing changes while no group has a parent. Once a parent group is used, the two rules differ: a user who reaches a standard channel only through an inherited grant gets 404 from the channel-scoped user endpoints and no realtime events for that channel, because `UserVisibility.for_channel` passes the direct `group_ids` to `AccessGrants.has_access`. Making visibility follow inheritance is a separate change on `feat/group-user-visibility`.
 - Sharing redesign (`v0.13.0`). Upstream moved every grant change out of the resources' `update` endpoints into dedicated `/access/update` endpoints, which call the new `validate_access_grants(..., resource_type=...)` and reject the whole request with 403 if any audience is not allowed. `filter_allowed_access_grants` now takes a `resource_type` (looked up in `_SHARING_PERMISSION_KEYS`) instead of permission keys and is used on create only. Importing an existing model no longer touches its grants (`_write_model` sets grants on insert only). The fork's code was rebuilt on that in the merge:
   - upstream's function body is kept verbatim as `_filter_access_grants_by_policy`; the fork's visibility logic is a separate function, `separate_hidden_access_grants`, called by the two public wrappers;
@@ -733,10 +791,18 @@ Supporting changes:
   - the v0.12.3 pattern of keeping resent stored grants and filtering only new ones (`models.py`, `prompts.py`, `tools.py`) and the grant filter in `_update_tool` are gone with upstream's update code.
     If upstream changes `_filter_access_grants_by_policy` (its `filter_allowed_access_grants`), take the new body as it is and keep the wrappers.
 - Comments (`v0.13.0`, `routers/comments.py`, `models/comments.py`, `utils/comments.py`, `socket/comments.py`). Access to a comment thread follows access to the resource (`comment_resource`), so on a public resource people from different groups share a thread. Authors are serialised as `user: {id, name, profile_image_url}` plus `user_id` and go through the sanitiser; `GET /comments/mentions` returns a bare `[{id, name}]` list that the sanitiser cannot recognise, so it filters by visibility itself. Notifications (`routers/notifications.py`, `utils/inbox.py`) carry `actor` / `actor_id`, both sanitiser fields.
-- `MentionToken.svelte`: upstream now declares `let openPreview = false` itself. The `v0.12.0` merge left both declarations in place without a conflict, and only the frontend build caught it. Run `npm run build` after every merge. On this machine the build runs out of memory in "rendering chunks" with Node's default heap; set `NODE_OPTIONS=--max-old-space-size=8192` first.
+- `v0.13.5` merge (`bbc932ab1`):
+  - Upstream removed the `AccessGrants` import from `socket/main.py`. `_privacy_policy` called `AccessGrants.has_access` for note recipients; for a non-admin recipient the `NameError` was caught by its `except`, so no note event would have reached a non-admin. The merge switched it to upstream's `has_note_access(user.id, note, 'read')`, which is also what `note:join` checks.
+  - `validate_access_grants` keeps the fork's body and adds upstream's new check right after `separate_hidden_access_grants`: grants on `machine` / `terminal` templates must be read-only (400 otherwise). The check runs on the caller's grants; the hidden stored grants are re-added unchanged.
+  - `generate_chat_export_ndjson` iterates upstream's `await chat_responses(result.items)` (`ChatResponse` with tags). An admin gets `chat.model_dump_json()`; anyone else gets `sanitize_user_payload(chat.model_dump(mode='json'), visibility)`.
+  - Upstream moved shared-folder read state out of `RecursiveFolder.svelte` into `markFolderRead` in `stores/folderStates.ts`. The `6a03dd13d` rule (`chat.user_id == null || chat.user_id === userId`) was ported there.
+  - `UserMessage.svelte`: upstream removed `canBranch`; the fork's `authorId` line with `??` stays.
+  - `MentionToken.svelte` keeps both the fork's `channelContext` and upstream's new `appLayout` context.
+  - Known and left alone: inbox previews use the viewer's group-based visibility (the same scope the middleware applies to `actor`), not the channel's, so in a private channel a mention of a co-member outside the viewer's groups shows `@Unknown` in the inbox. A machine instance with a hidden owner shows "Deleted user".
+- `MentionToken.svelte`: upstream now declares `let openPreview = false` itself. The `v0.12.0` merge left both declarations in place without a conflict, and only the frontend build caught it. Run `npm run build` after every merge. On this machine the build runs out of memory in "rendering chunks" with Node's default heap; set `NODE_OPTIONS=--max-old-space-size=8192` first. On a machine with about 8 GB of RAM (the Linux host used for the `v0.13.5` merge) the source maps (`sourcemap: true` in `vite.config.ts`) make "rendering chunks" swap for hours. There, build with a throwaway config outside the repository that imports `vite.config.ts` and sets `build.sourcemap: false`, saved as `.mts` so it loads as ESM, and run `NODE_OPTIONS=--max-old-space-size=5120 npx vite build --config <that file>`. It took about an hour.
 - Since `v0.12.3` `npm run build` first runs `prebuild` (`crypto:verify`, `scripts/encryption/artifact.mjs`), which fails on Windows: it takes the repository root from `new URL(...).pathname` and reads `D:\D:\...`. This is upstream's script and is left alone; on this machine run `npm run pyodide:fetch` and then `npx vite build`.
 - Channel apps (`v0.12.2`, `utils/apps.py`, `routers/apps.py`, `socket/apps.py`). App management is admin-only; `socket/apps.py` is an outbound client to the app, not a namespace clients can join. An app's message has `user_id=None` and an author object with `role: 'app'` (`Messages._resolve_user_info`), so `'app'` is in the sanitiser's exempt roles next to `model` and `webhook` (merge `1de5f4cbd`); without it non-admins see app messages without an author. Apps with the `channels:messages:read` scope receive each human author's raw `user_id` (`get_app_message_data`); this is treated as trusted egress to an admin-installed integration and left alone.
-- `PrivacyAsyncServer.emit` routes a shared `events` payload through `_emit_shared_chat` when it has a top-level `user_id` or `user`, or when `data.type` is `chat:presence`. A new shared chat event that lists users somewhere else needs to be added there. Events sent to a note room (`events:note`, `note:presence`) go through `_privacy_recipients`; a new note-room event that names users needs to be added to both sets in `emit` and `_privacy_recipients`.
+- `PrivacyAsyncServer.emit` routes a shared `events` payload through `_emit_shared_chat` when it has a top-level `user_id` or `user`, or when `data.type` is `chat:presence`. A new shared chat event that lists users somewhere else needs to be added there. Events sent to a note room go through `_privacy_recipients`: `events:note`, and since `2ca6d3f08` any `events` emit whose `to` / `room` starts with `note:` (upstream's `note:presence` and `note:updated` since `v0.13.5`). A note event sent under another event name, or to a list of rooms, needs to be added there. `_keep_note_page` restores a `note:updated` payload's `page` after sanitising; if upstream adds another field that carries note content outside the note object, add it there too.
 - Since `v0.13.0` upstream itself writes `SESSION_POOL` entries by merging into the existing entry and keeps `note_ids` (plus `note_locations`) up to date in `note:join` / `note:leave`; the three `SESSION_POOL` spots and the `note:join` hunk took upstream's code in that merge.
 - `search_workspace` (`routers/search.py`, upstream since `v0.12.3`) builds result titles and DM scope names from `User.name` directly. If upstream adds another result kind that names a person (a chat owner, a note author), it needs the same check.
 - Superseded in `v0.13.0`: access-grant updates in `routers/prompts.py` (`v0.12.3`, `5dff6489d`), `routers/tools.py` and `routers/models.py` kept the stored grants a save resends and filtered only new ones. Upstream removed that code with the sharing redesign above.
@@ -747,7 +813,7 @@ Supporting changes:
 - `extract_mentions` (`utils/channels.py`) requires a closing `>` since `v0.12.2`, so `require_visible_user_mentions` ignores a malformed `<@U:id` with no `>`. The sanitiser's mention pattern needs `>` as well, so such text is never rendered as a mention.
 - Mention user lookup: since `v0.12.2` `MentionToken.svelte` resolves the user itself through a module-level `loadMentionUser` and hands the result to `UserStatusLinkPreview` (`resolvedUser`, `loadingUser`). The fork passes `$channelContext` into `loadMentionUser` (part of the cache key) and to `getUserInfoById`, and `UserStatusLinkPreview` keeps its `${channelId}:${id}` request key. Without the channel, mentions inside a channel resolve to 404 for non-admins.
 - `ProfilePreview.svelte` was rewritten upstream in `v0.12.2` (Svelte 5 snippet, renders the bare slot without a user id); the fork keeps the `channelId` prop and passes it on. The sidebar DM avatar in `ChannelItem.svelte` and the reply avatar in `channel/Messages/Message.svelte` (order: model → app → user → `/user.png`) were re-placed in the same merge.
-- Since `v0.12.2` the frontend needs `@codemirror/merge`; run `npm ci` after merging. On this machine Node is newer than `package.json`'s `engines` allow and `.npmrc` sets `engine-strict=true`, so use `npm ci --engine-strict=false`. npm here no longer runs dependency install scripts unless approved (`npm install-scripts`); the `v0.13.0` tests and build passed without them.
+- Since `v0.12.2` the frontend needs `@codemirror/merge` (and since `v0.13.5` `diff`); run `npm ci` after merging. `v0.13.5` also added Python dependencies the backend imports at startup (`asyncssh==2.24.1`, `redis==8.2.0`, `qdrant-client==1.20.0`); install the versions pinned in `backend/requirements.txt` into the venv, not newer ones. On this machine Node is newer than `package.json`'s `engines` allow and `.npmrc` sets `engine-strict=true`, so use `npm ci --engine-strict=false`. npm here no longer runs dependency install scripts unless approved (`npm install-scripts`); the `v0.13.0` tests and build passed without them.
 - `npx vite build` (after `npm run pyodide:fetch`) rewrites the icons in `backend/open_webui/static/` and `static/pyodide/pyodide-lock.json`. These are build output: restore them with `git restore --worktree` before committing a merge.
 - `channel/Messages/Message.svelte` (`v0.13.0`): upstream wrapped the avatar column in `{#if !$$slots.header}` and gave app messages their own `profile_image_url` avatar. The fork's user branch (`{:else if message.user?.id}` with `channelId` and `?channel_id=`, then the `/user.png` fallback) was re-applied inside it. `MentionList.svelte` was restyled (`DropdownMenu`); the user avatar's `?channel_id=` was re-added on upstream's line.
 - `UserStatus.svelte` was rewritten upstream in `v0.12.0` (local time, last seen). The fork keeps the `channelId` prop and the `channel_id` query on the profile image; the null-user fallback avatar in `channel/Messages/Message.svelte` follows upstream's avatar size.
@@ -759,7 +825,7 @@ Supporting changes:
 **What it changes**
 
 - Moves `SPAStaticFiles` out of `main.py` into `backend/open_webui/utils/spa_static_files.py` and overrides `file_response` to set `Cache-Control: no-cache` on `*.html` and `version.json`, including 304 and HEAD responses and the SPA fallback to `index.html`.
-- Hashed assets under `_app/immutable` keep their normal caching.
+- Hashed assets under `_app/immutable` get `Cache-Control: public, max-age=31536000, immutable` (upstream's rule since `v0.13.5`, ported into this file).
 - The existing fallback is unchanged: a 404 serves `index.html`, except for missing `.js` files, which stay 404.
 
 **Why**
@@ -773,13 +839,14 @@ Supporting changes:
 
 - `5b67b4292` (2026-09-26) `fix(pwa): revalidate app shell after deployment updates`
 
-**Files and line ranges** (at `crystalvibe28/main @ bca40fb3c`)
+**Files and line ranges** (at `crystalvibe28/main @ 8bd3929b6`)
 
-- `backend/open_webui/utils/spa_static_files.py`: 1-23 (new)
-- `backend/tests/test_spa_static_files.py`: 1-58 (new)
-- `backend/open_webui/main.py`: 294 (import). The inline `SPAStaticFiles` class and the `StarletteHTTPException` import were removed.
+- `backend/open_webui/utils/spa_static_files.py`: 1-14, 18-26 (new; merge `bbc932ab1`: 15-17, the `_app/immutable` branch)
+- `backend/tests/test_spa_static_files.py`: 1-41, 43-58 (new; merge `bbc932ab1`: 42, the immutable assertion)
+- `backend/open_webui/main.py`: 298 (import). The inline `SPAStaticFiles` class and the `StarletteHTTPException` import were removed.
 
 **Merge notes**
 
 - If upstream edits the inline `SPAStaticFiles` in `main.py`, the merge can bring the class back. Port the upstream change into `spa_static_files.py` and keep only the import in `main.py`.
 - This happened in `v0.12.0`: upstream `c94ac152e` (#31631, a reload loop after a server upgrade) gave the inline class a `file_response` that sets `Cache-Control: no-cache` on `*.html`. That is a subset of what `spa_static_files.py` already does (it also covers `version.json`), so the merge dropped the inline class again and nothing had to be ported. The patch is still needed for `version.json`.
+- It happened again in `v0.13.5`: upstream (`b5a9aead8`) added a branch that marks `/_app/immutable/` files `public, max-age=31536000, immutable`. The merge dropped the inline class, ported that branch into `spa_static_files.py` as an `elif` after the `no-cache` rule, and changed the test, which used to assert that immutable assets carry no `Cache-Control`, to expect the new header.
