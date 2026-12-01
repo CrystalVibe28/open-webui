@@ -12,6 +12,9 @@ class SPAStaticFiles(StaticFiles):
             # Revalidate the app shell before reusing references to a previous build.
             # Apply this after conditional handling so 304 responses carry it too.
             response.headers['Cache-Control'] = 'no-cache'
+        elif '_app/immutable' in path.parent.as_posix():
+            # Content-hashed build output never changes under the same name
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         return response
 
     async def get_response(self, path: str, scope):

@@ -39,7 +39,7 @@ class SPAStaticFilesTest(unittest.TestCase):
                 for url in ('/_app/immutable/old.js', '/_app/immutable/app.css'):
                     response = client.get(url)
                     self.assertEqual(response.status_code, 200)
-                    self.assertNotIn('cache-control', response.headers)
+                    self.assertEqual(response.headers.get('cache-control'), 'public, max-age=31536000, immutable')
 
                 old_etag = client.get('/').headers['etag']
                 index.write_text('<script src="/_app/immutable/new-build.js"></script>', encoding='utf-8')

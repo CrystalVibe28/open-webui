@@ -3,7 +3,6 @@
 	import { onMount, getContext, tick, onDestroy } from 'svelte';
 	const i18n = getContext('i18n');
 
-	import { page } from '$app/stores';
 	import { channels, mobile, showSidebar, user } from '$lib/stores';
 	import { updateChannelById, updateChannelMemberActiveStatusById } from '$lib/apis/channels';
 	import { WEBUI_API_BASE_URL } from '$lib/constants';
@@ -79,13 +78,12 @@
 	id="sidebar-channel-item"
 	bind:this={itemElement}
 	class:opacity-60={channel?.is_channel_muted}
-	class=" w-full {className} rounded-xl flex relative group hover:bg-gray-100 dark:hover:bg-gray-900 {$page
-		.url.pathname === `/channels/${channel.id}`
-		? 'bg-gray-100 dark:bg-gray-900 selected'
-		: ''} {channel?.type === 'dm' ? 'px-1 py-[0.1875rem]' : 'p-1'}  {channel?.unread_count > 0 &&
-	!channel?.is_channel_muted
-		? 'font-normal dark:text-white text-black'
-		: ' dark:text-gray-400 text-gray-600'} cursor-pointer select-none"
+	class=" w-full {className} rounded-xl flex relative group hover:bg-base-100 dark:hover:bg-base-900 {channel?.type ===
+	'dm'
+		? 'px-1 py-[0.1875rem]'
+		: 'p-1'}  {channel?.unread_count > 0 && !channel?.is_channel_muted
+		? 'font-normal dark:text-base-0 text-base-1000'
+		: ' dark:text-base-400 text-base-600'} cursor-pointer select-none"
 >
 	{#if channel?.type === 'dm' && channel?.users}
 		{@const channelMembers = channel.users.filter((u) => u.id !== $user?.id)}
@@ -97,7 +95,7 @@
 							<img
 								src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image?channel_id=${encodeURIComponent(channel.id)}`}
 								alt={u.name}
-								class="size-5.5 rounded-full border-2 border-white dark:border-gray-900"
+								class="size-5.5 rounded-full border-2 border-base-0 dark:border-base-900"
 							/>
 						</ProfilePreview>
 					</div>
@@ -114,7 +112,7 @@
 							<span
 								class="relative inline-flex size-2 rounded-full {channelMembers[0]?.is_active
 									? 'bg-green-500'
-									: 'bg-gray-300 dark:bg-gray-700'} border-[1.5px] border-white dark:border-gray-900"
+									: 'bg-base-300 dark:bg-base-700'} border-[1.5px] border-base-0 dark:border-base-900"
 							></span>
 						</span>
 					</div>
@@ -146,7 +144,7 @@
 				showSidebar.set(false);
 			}
 		}}
-		draggable="false"
+		draggable="true"
 	>
 		<div class="flex min-w-0 flex-1 items-center gap-1">
 			{#if channel?.type === 'dm'}
