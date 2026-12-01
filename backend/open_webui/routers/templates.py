@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from open_webui.models.access_grants import AccessGrants
 from open_webui.models.config import Config
 from open_webui.utils.access_control import validate_access_grants
+from open_webui.utils.user_visibility import UserVisibility
 from open_webui.utils.auth import get_verified_user
 from open_webui.utils.machines import (
     has_connection_write_access,
@@ -131,10 +132,15 @@ async def get_shares(machine_id: str, user=Depends(get_verified_user)):
 @router.post('/{machine_id}/access')
 async def set_shares(machine_id: str, body: ShareForm, user=Depends(get_verified_user)):
     await template_connection(user, machine_id, 'write')
-    grants = await validate_access_grants(
-        await Config.get('user.permissions'), user.id, user.role, body.access_grants, resource_type='machine'
-    )
     previous = await AccessGrants.get_grants_by_resource('machine', machine_id)
+    grants = await validate_access_grants(
+        await Config.get('user.permissions'),
+        user.id,
+        user.role,
+        body.access_grants,
+        resource_type='machine',
+        existing_grants=previous,
+    )
     await AccessGrants.set_access_grants('machine', machine_id, grants)
     await changed(user.id, machine_id, previous)
     return {'ok': True}
@@ -169,6 +175,8 @@ async def list_instances(machine_id: str, user=Depends(get_verified_user)):
 
     connection, template = await template_connection(user, machine_id, 'write')
     rows = await server_request(connection, path(template['id'], '/instances'))
+    # Owner names are plain strings here, which the response sanitizer cannot recognise.
+    visibility = await UserVisibility.load(user)
     for row in rows:
         kind, _, value = (row.get('context_id') or '').partition(':')
         row['context'] = {f'{kind}_id': value} if value else {}
@@ -176,10 +184,10 @@ async def list_instances(machine_id: str, user=Depends(get_verified_user)):
             chat = await Chats.get_chat_by_id(value)
             owner = await Users.get_user_by_id(chat.user_id) if chat else None
             row['label'] = chat.title if chat else None
-            row['user_name'] = owner.name if owner else None
+            row['user_name'] = owner.name if owner and visibility.can_see(owner.id) else None
         elif kind == 'user':
             owner = await Users.get_user_by_id(value)
-            row['label'] = owner.name if owner else None
+            row['label'] = owner.name if owner and visibility.can_see(owner.id) else None
         elif kind == 'model':
             model = await Models.get_model_by_id(value)
             row['label'] = model.name if model else value

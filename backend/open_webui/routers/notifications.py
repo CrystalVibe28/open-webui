@@ -60,7 +60,7 @@ async def inbox_page(user, cursor=None, limit=20, clause=None, *, db):
     more = len(rows) > limit
     rows = rows[:limit]
     result = {
-        'items': await hydrate(rows, db=db),
+        'items': await hydrate(rows, db=db, viewer=user),
         'next_cursor': f'{rows[-1].created_at}:{rows[-1].id}' if more else None,
     }
     log.debug('Inbox page loaded in %.3fs', time.monotonic() - started)
@@ -139,7 +139,7 @@ async def read_inbox_item(id: str, user=Depends(get_verified_user), db: AsyncSes
     )
     if not row:
         raise HTTPException(404, 'Notification not found')
-    response = (await hydrate([row], db=db))[0]
+    response = (await hydrate([row], db=db, viewer=user))[0]
     await db.commit()
     await emit_changes({user.id})
     return response
