@@ -143,8 +143,10 @@ class PrivacyAsyncServer(socketio.AsyncServer):
             )
 
         channel_created = event == 'events:channel' and data == {'data': {'type': 'channel:created'}}
-        # note:presence lists every viewer of the note, like chat presence.
-        if channel_created or (event not in {'events:channel', 'events:note', 'note:presence'} and not (
+        # Note rooms receive note:presence, which lists every viewer, and note:updated,
+        # which carries the note's owner and grants.
+        note_room = event == 'events' and isinstance(to or room, str) and (to or room).startswith('note:')
+        if channel_created or (event not in {'events:channel', 'events:note'} and not note_room and not (
             isinstance(event, str) and event.startswith('ydoc:')
         )):
             return await super().emit(
@@ -177,6 +179,8 @@ class PrivacyAsyncServer(socketio.AsyncServer):
 
             clean = sanitize_user_payload(data, visibility)
             clean = self._sanitize_session_ids(clean, visibility)
+            if note_room:
+                clean = self._keep_note_page(data, clean)
             if event == 'ydoc:document:state' and isinstance(clean, dict) and isinstance(clean.get('sessions'), list):
                 clean['sessions'] = [sid for sid in clean['sessions'] if self._session_is_visible(sid, visibility)]
             await super().emit(
@@ -189,6 +193,16 @@ class PrivacyAsyncServer(socketio.AsyncServer):
                 ignore_queue=ignore_queue,
                 **kwargs,
             )
+
+    @staticmethod
+    def _keep_note_page(data, clean):
+        """A saved page is note content: rewriting its mentions would corrupt the editor's copy."""
+        page = ((data.get('data') or {}).get('data') or {}).get('page') if isinstance(data, dict) else None
+        if page is None or not isinstance(clean, dict):
+            return clean
+        event = dict(clean['data'])
+        event['data'] = {**event['data'], 'page': page}
+        return {**clean, 'data': event}
 
     @staticmethod
     def _session_is_visible(session_id, visibility):
@@ -279,7 +293,7 @@ class PrivacyAsyncServer(socketio.AsyncServer):
             channel = await Channels.get_channel_by_id(channel_id)
             if not channel:
                 return []
-        elif event in {'events:note', 'note:presence'}:
+        elif event in {'events:note', 'events'}:
             note_id = (data.get('id') if isinstance(data, dict) else None) or target.removeprefix('note:')
         elif event.startswith('ydoc:') and document_id:
             normalized = normalize_document_id(document_id)
