@@ -816,7 +816,7 @@ async def enter_room_for_users(room: str, user_ids: list[str]):
             if user.role != 'admin' and not await has_permission(user.id, 'features.channels', default_permissions):
                 continue
 
-            session_ids = get_session_ids_by_user_id(user.id)
+            session_ids = get_session_ids_by_user_ids([user.id])
             for sid in session_ids:
                 await sio.enter_room(sid, room)
                 if room.startswith('channel:'):
