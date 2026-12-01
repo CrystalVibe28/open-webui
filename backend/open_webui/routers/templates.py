@@ -131,10 +131,15 @@ async def get_shares(machine_id: str, user=Depends(get_verified_user)):
 @router.post('/{machine_id}/access')
 async def set_shares(machine_id: str, body: ShareForm, user=Depends(get_verified_user)):
     await template_connection(user, machine_id, 'write')
-    grants = await validate_access_grants(
-        await Config.get('user.permissions'), user.id, user.role, body.access_grants, resource_type='machine'
-    )
     previous = await AccessGrants.get_grants_by_resource('machine', machine_id)
+    grants = await validate_access_grants(
+        await Config.get('user.permissions'),
+        user.id,
+        user.role,
+        body.access_grants,
+        resource_type='machine',
+        existing_grants=previous,
+    )
     await AccessGrants.set_access_grants('machine', machine_id, grants)
     await changed(user.id, machine_id, previous)
     return {'ok': True}
