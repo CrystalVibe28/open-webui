@@ -276,10 +276,19 @@ def chat_message_text(message):
     )
 
 
-async def hydrate(rows, db):
+async def hydrate(rows, db, viewer=None):
     """Fetch each actor/resource/object type once, never once per notification."""
     from open_webui.models.users import User
     from open_webui.utils.channels import replace_mentions
+    from open_webui.utils.user_visibility import UserVisibility
+    from open_webui.utils.user_visibility_payload import sanitize_user_payload
+
+    # Previews turn mentions into plain names, which the response sanitizer cannot
+    # recognise, so hidden users become @Unknown before that.
+    visibility = await UserVisibility.load(viewer, db=db) if viewer else None
+
+    def visible_text(text):
+        return sanitize_user_payload(text, visibility) if visibility else text
 
     models = source_models()
     ids = defaultdict(set)
@@ -316,7 +325,7 @@ async def hydrate(rows, db):
         obj = objects.get(row.object_type, {}).get(row.object_id)
         title = getattr(resource, 'title', None) or getattr(resource, 'name', None) or ''
         preview = (
-            replace_mentions(getattr(obj, 'content', '') or '')[:300]
+            replace_mentions(visible_text(getattr(obj, 'content', '') or ''))[:300]
             if row.object_type in {'comment', 'message'}
             else ''
         )
@@ -326,7 +335,7 @@ async def hydrate(rows, db):
         elif row.object_type == 'message':
             data['parent_id'] = obj.parent_id
         elif row.object_type == 'chat_message':
-            content = chat_message_text(obj)
+            content = visible_text(chat_message_text(obj))
             for id in mentioned_users(content):
                 if id in users:
                     content = content.replace(f'<@U:{id}>', f'@{users[id]["name"]}')
