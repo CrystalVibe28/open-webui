@@ -849,15 +849,16 @@
 		if (previewModelContextUsage?.messageId === message?.id) clearContextUsagePreview();
 	};
 
-	const commitCompletedModelContextUsage = (message: any) => {
+	const commitCompletedModelContextUsage = (message: any, usage: any) => {
 		// Also for a reply this tab did not start (a shared chat, another tab): the backend stores the
 		// same checkpoint on completion, and its usage may be marked incomplete, which the fallback skips.
+		// Only the completion event's own usage counts: stopping a paused reply sends done without usage.
 		if (message?.error || message?.selectedModelId || message?.arena) return;
-		const modelId = message?.selectedModelId ?? message?.model;
-		const inputTokens = getLatestInputTokens(message?.usage ?? message?.info?.usage);
+		const modelId = message?.model;
+		const inputTokens = getLatestInputTokens(usage);
 		if (!modelId || !inputTokens) return;
 
-		const outputTokens = getLatestOutputTokens(message?.usage ?? message?.info?.usage);
+		const outputTokens = getLatestOutputTokens(usage);
 		const checkpoint = { modelId, inputTokens, outputTokens };
 		message.info = { ...(message.info ?? {}), modelContextUsage: checkpoint };
 		message.meta = {
@@ -4507,7 +4508,7 @@
 		if (done) {
 			message.done = true;
 			message.meta = { ...message.meta, response_ended_at: Date.now() / 1000 };
-			commitCompletedModelContextUsage(message);
+			commitCompletedModelContextUsage(message, usage);
 			settleModelContextUsage(message);
 			if (shared) return;
 			if (message.error) {
