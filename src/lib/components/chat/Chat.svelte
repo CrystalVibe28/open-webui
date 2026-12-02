@@ -850,10 +850,9 @@
 	};
 
 	const commitCompletedModelContextUsage = (message: any) => {
-		if (message?.error) return;
-		// A reply this tab did not start (a shared chat) has no pending entry; read it from history.
-		if (!pendingModelContextUsage.has(message?.id)) return hydrateModelContextUsage();
-		if (message?.selectedModelId || message?.arena) return;
+		// Also for a reply this tab did not start (a shared chat, another tab): the backend stores the
+		// same checkpoint on completion, and its usage may be marked incomplete, which the fallback skips.
+		if (message?.error || message?.selectedModelId || message?.arena) return;
 		const modelId = message?.selectedModelId ?? message?.model;
 		const inputTokens = getLatestInputTokens(message?.usage ?? message?.info?.usage);
 		if (!modelId || !inputTokens) return;
