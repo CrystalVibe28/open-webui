@@ -2167,7 +2167,10 @@ async def search_channel_messages(
         results = []
         for msg in matching_messages:
             channel = channel_map.get(msg.channel_id)
-            channel_visibility = await visibility.for_channel(channel)
+            try:
+                channel_visibility = await visibility.for_channel(channel)
+            except HTTPException:
+                continue  # one unreadable channel must not fail the whole search
 
             # Sanitize before matching and truncating, so hidden mentions cannot
             # independently surface a result or leak through a clipped token.
