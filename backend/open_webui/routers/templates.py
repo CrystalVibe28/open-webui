@@ -168,7 +168,7 @@ async def current_instance(
 
 
 @router.get('/{machine_id}/instances')
-async def list_instances(machine_id: str, request: Request, user=Depends(get_verified_user)):
+async def list_instances(machine_id: str, user=Depends(get_verified_user)):
     from open_webui.models.chats import Chats
     from open_webui.models.models import Models
     from open_webui.models.users import Users
@@ -177,9 +177,6 @@ async def list_instances(machine_id: str, request: Request, user=Depends(get_ver
     rows = await server_request(connection, path(template['id'], '/instances'))
     # Owner names are plain strings here, which the response sanitizer cannot recognise.
     visibility = await UserVisibility.load(user)
-    # The rows are the machine's own data. `context` is the handle the client sends back for
-    # instance actions, so the sanitizer must not blank its user_id (that turns actions into 422s).
-    request.state.raw_response = True
     for row in rows:
         kind, _, value = (row.get('context_id') or '').partition(':')
         row['context'] = {f'{kind}_id': value} if value else {}

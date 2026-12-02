@@ -1188,7 +1188,7 @@ async def send_notification(request, channel, message, active_user_ids, db=None)
             visibility = await UserVisibility.load(u, db=db)
             visibility = await visibility.for_channel(channel, db=db)
         except HTTPException:
-            # This recipient cannot read the channel (no permission, inactive, inherited-only); skip only them.
+            # This recipient cannot read the channel (no Channels permission, left it); skip only them.
             continue
         if not visibility.can_see(message.user_id):
             continue
