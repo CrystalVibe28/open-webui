@@ -110,14 +110,18 @@ async def get_upstream_context_window(base_model_id, custom_model_lookup, base_m
             return None
         # Read the override row itself: get_all_models may not have applied it to base_model yet,
         # which made the result depend on the order of the rows.
-        override = custom_model_lookup.get(base_model['id'])
-        if (
-            override is not None
-            and override.base_model_id is None
-            and override.is_active
-            and override.meta.context_window is not None
-        ):
-            return override.meta.context_window
+        # get_all_models also applies a row stored under the tagless Ollama name to this model.
+        override_ids = [base_model['id'], base_model['id'].split(':')[0]]
+        for override_id in override_ids:
+            override = custom_model_lookup.get(override_id)
+            if (
+                override is not None
+                and override.base_model_id is None
+                and override.is_active
+                and override.meta.context_window is not None
+                and base_model_lookup.get(override_id) is base_model
+            ):
+                return override.meta.context_window
         base_meta = (base_model.get('info') or {}).get('meta') or {}
         return base_meta.get('context_window')
     return None
