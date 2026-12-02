@@ -74,12 +74,13 @@ class UserVisibilityMiddleware:
         from open_webui.utils.user_visibility import UserVisibility
 
         user = scope.get('state', {}).get('user')
-        # A pending account reads shared chats as an anonymous viewer (the share route treats it as one).
-        visibility = (
-            await UserVisibility.load(user)
-            if user is not None and user.role != 'pending'
-            else UserVisibility('', set(), set())
-        )
+        if user is None:
+            visibility = UserVisibility('', set(), set())
+        elif user.role == 'pending':
+            # A pending account sees only itself (its own session, a shared chat as an anonymous viewer would).
+            visibility = UserVisibility(user.id, {user.id}, set())
+        else:
+            visibility = await UserVisibility.load(user)
         path = scope.get('path', '')
         channel_id = None
         if path.startswith('/api/v1/channels/'):
