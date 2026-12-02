@@ -51,7 +51,7 @@
 		init(resolvedUser, userUnavailable, $channelContext);
 	}
 
-	const init = (user, unavailable, channelId) => {
+	const init = (user, unavailable, channelId: string | null) => {
 		const _id = token?.id;
 		triggerChar = token?.triggerChar ?? '@';
 

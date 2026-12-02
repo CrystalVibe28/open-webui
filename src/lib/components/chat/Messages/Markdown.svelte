@@ -40,6 +40,7 @@
 
 	export let id = '';
 	export let chatId = '';
+	/** @type {string | null} */
 	export let channelId = null;
 	export let messageId = '';
 	export let content;
