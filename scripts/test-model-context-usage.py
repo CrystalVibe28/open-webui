@@ -16,7 +16,7 @@ def load_usage_functions():
     names = {
         'usage_counter', 'normalize_usage', 'merge_usage', '_is_numeric_usage_value', '_merge_numeric_usage_map',
         'USAGE_TOKEN_KEYS', 'USAGE_COST_KEYS', 'USAGE_SUMMABLE_KEYS', 'USAGE_DETAIL_KEYS',
-        'get_model_context_usage_checkpoint',
+        'get_model_context_usage_checkpoint', 'get_baseline_usage',
     }
     for filename in ('response.py', 'middleware.py'):
         path = ROOT / 'backend/open_webui/utils' / filename
@@ -29,10 +29,10 @@ def load_usage_functions():
             ))
         ]
         exec(compile(tree, str(path), 'exec'), namespace)
-    return namespace['merge_usage'], namespace['get_model_context_usage_checkpoint']
+    return namespace['merge_usage'], namespace['get_model_context_usage_checkpoint'], namespace['get_baseline_usage']
 
 
-merge_usage, checkpoint = load_usage_functions()
+merge_usage, checkpoint, baseline_usage = load_usage_functions()
 
 
 class ModelContextUsageTests(unittest.TestCase):
@@ -67,6 +67,10 @@ class ModelContextUsageTests(unittest.TestCase):
             'input_tokens': 100, 'output_tokens': 30,
             'output_tokens_details': {'reasoning_tokens': 20},
         }, 'a'), {'model_id': 'a', 'input_tokens': 100, 'output_tokens': 30})
+
+    def test_cancelled_usage_is_not_a_baseline(self):
+        self.assertIsNone(baseline_usage({'usage': {'input_tokens': 100, 'incomplete': True}}))
+        self.assertEqual(baseline_usage({'info': {'usage': {'input_tokens': 100}}}), {'input_tokens': 100})
 
 
 if __name__ == '__main__':

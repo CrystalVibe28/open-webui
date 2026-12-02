@@ -4136,6 +4136,12 @@ def get_model_context_usage_checkpoint(usage: dict | None, model_id: str | None)
     return None
 
 
+def get_baseline_usage(message: dict) -> dict | None:
+    # A cancelled reply is stored with incomplete usage; continuing it must not make that a checkpoint.
+    usage = message.get('usage') or (message.get('info') or {}).get('usage')
+    return None if isinstance(usage, dict) and usage.get('incomplete') else usage
+
+
 async def persist_model_context_usage_checkpoint(
     chat_id: str,
     message_id: str,
@@ -4195,7 +4201,7 @@ async def non_streaming_chat_response_handler(response, ctx):
                 metadata['chat_id'],
                 metadata['message_id'],
                 previous_message.get('model') or metadata.get('model_id') or form_data.get('model'),
-                previous_message.get('usage') or (previous_message.get('info') or {}).get('usage'),
+                get_baseline_usage(previous_message),
             )
     continuing = bool(metadata.get('assistant_message_id'))
 
@@ -4760,7 +4766,7 @@ async def streaming_chat_response_handler(response, ctx):
                     metadata['chat_id'],
                     metadata['message_id'],
                     message.get('model') or metadata.get('model_id') or form_data.get('model'),
-                    message.get('usage') or (message.get('info') or {}).get('usage'),
+                    get_baseline_usage(message),
                 )
 
             tool_calls = []
