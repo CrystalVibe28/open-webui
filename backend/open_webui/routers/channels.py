@@ -184,9 +184,11 @@ async def get_channel_visible_user_ids(channel: ChannelModel, user, db) -> Optio
     return list(set(audience_ids) & visibility.user_ids)
 
 
-def require_visible_user_mentions(content: str, visibility: UserVisibility) -> None:
+def require_visible_user_mentions(content: str, visibility: UserVisibility, previous: str | None = None) -> None:
+    # Mentions already in the edited message stay valid even if their user is no longer visible.
+    existing = {mention['id'] for mention in extract_mentions(previous or '') if mention['id_type'] == 'U'}
     for mention in extract_mentions(content):
-        if mention['id_type'] == 'U' and not visibility.can_see(mention['id']):
+        if mention['id_type'] == 'U' and mention['id'] not in existing and not visibility.can_see(mention['id']):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.USER_NOT_FOUND)
 
 
@@ -1874,7 +1876,7 @@ async def update_message_by_id(
 
     visibility = await UserVisibility.load(user, db=db)
     visibility = await visibility.for_channel(channel, db=db)
-    require_visible_user_mentions(form_data.content, visibility)
+    require_visible_user_mentions(form_data.content, visibility, previous=message.content)
 
     form_data.meta = None
     try:
