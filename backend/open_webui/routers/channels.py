@@ -307,11 +307,9 @@ async def get_dm_channel_by_user_id(
 ):
     await check_channels_access(request, user)
     existing_channel = await Channels.get_dm_channel_by_user_ids([user.id, user_id], db=db)
-    if existing_channel and await Channels.is_user_channel_member(existing_channel.id, user.id, db=db):
-        visibility = await UserVisibility.load(user, db=db)
-        visibility = await visibility.for_channel(existing_channel, db=db)
-        visibility.require_user(user_id)
-    else:
+    # An existing DM between the two users is itself what makes the peer visible here, even
+    # after either side hid it (is_active=False); only a new DM needs the group-based check.
+    if not existing_channel:
         await require_channel_user_ids_visible(user, [user_id], [], db)
     try:
         if existing_channel:

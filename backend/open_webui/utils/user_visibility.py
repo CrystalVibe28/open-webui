@@ -83,7 +83,8 @@ class UserVisibility:
             if is_open_channel(channel):
                 return self
             members = await Channels.get_members_by_channel_id(channel.id, db=db)
-            user_ids = {member.user_id for member in members if member.is_active}
+            # Hiding a DM sets is_active=False for that side only; the peer is still the DM's other party.
+            user_ids = {member.user_id for member in members if member.is_active or channel.type == 'dm'}
             return UserVisibility(self.user_id, user_ids, self.group_ids)
 
         if not await AccessGrants.has_access(
