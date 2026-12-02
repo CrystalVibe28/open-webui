@@ -115,6 +115,13 @@ def _field(key, value, visibility, *, resource, hidden_owner):
         return value if visibility.can_see(value) else ''
     if key == 'user_ids' and isinstance(value, list):
         return [uid for uid in value if visibility.can_see(uid)]
+    if key == 'reactions' and isinstance(value, list):
+        # A reaction left only by hidden users would render as an empty "0" button.
+        return [
+            reaction
+            for reaction in _walk(value, visibility)
+            if not (isinstance(reaction, dict) and reaction.get('users') == [] and reaction.get('count') == 0)
+        ]
     if key in _USER_LISTS and isinstance(value, list):
         return [
             clean
