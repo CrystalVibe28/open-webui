@@ -784,6 +784,7 @@
 			!message.arena &&
 			!message.error &&
 			!message.info?.modelContextUsageDiscarded &&
+			!(message?.usage ?? message?.info?.usage)?.incomplete &&
 			baselineInputTokens
 		) {
 			const checkpoint = {
