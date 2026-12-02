@@ -53,7 +53,8 @@ class UserVisibility:
     @classmethod
     async def load_for_request(cls, user, channel_id=None, db=None):
         visibility = await cls.load(user, db=db)
-        if channel_id is None or visibility.user_ids is None:
+        # An empty channel_id (a component outside any channel) means no channel scope.
+        if not channel_id or visibility.user_ids is None:
             return visibility
 
         from open_webui.models.channels import Channels
