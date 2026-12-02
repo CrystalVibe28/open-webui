@@ -21,6 +21,7 @@ from open_webui.models.users import User
 from open_webui.utils.access_control import has_permission
 from open_webui.utils.auth import get_verified_user
 from open_webui.utils.user_visibility import UserVisibility
+from open_webui.utils.user_visibility_payload import mention_safe_bounds
 from pydantic import BaseModel, Field
 from sqlalchemy import BigInteger, and_, case, cast, func, literal, or_, select, text, union_all
 from sqlalchemy.exc import DBAPIError
@@ -71,11 +72,8 @@ def excerpt(content: str, query: str, length: int = 200) -> str:
     positions = [content.lower().find(term) for term in terms_for(query)]
     position = min((p for p in positions if p >= 0), default=0)
     start = max(0, position - length // 4)
-    return (
-        ('…' if start else '')
-        + content[start : start + length].strip()
-        + ('…' if start + length < len(content) else '')
-    )
+    start, end = mention_safe_bounds(content, start, start + length)
+    return ('…' if start else '') + content[start:end].strip() + ('…' if end < len(content) else '')
 
 
 def chat_passage(data: dict, query: str) -> tuple[str, str | None]:

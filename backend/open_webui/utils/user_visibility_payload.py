@@ -33,6 +33,16 @@ _OPAQUE_FIELDS = {'params', 'valves', 'user_valves', 'settings', 'permissions', 
 _EMBEDDED = {'data': ('files',), 'meta': ('access_grants', 'knowledge')}
 
 
+def mention_safe_bounds(content: str, start: int, end: int) -> tuple[int, int]:
+    """Widen a slice so it never cuts a <@U:…> mention, which the sanitiser only recognises whole."""
+    for match in _MENTION.finditer(content):
+        if match.start() < start < match.end():
+            start = match.start()
+        if match.start() < end < match.end():
+            end = match.end()
+    return start, end
+
+
 def sanitize_user_payload(data, visibility: UserVisibility):
     """Never mutate a broadcast/DB payload shared by multiple recipients."""
     if visibility.user_ids is None:
