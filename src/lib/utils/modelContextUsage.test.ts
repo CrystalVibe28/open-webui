@@ -20,6 +20,39 @@ describe('model context usage', () => {
 		expect(formatCompactTokenCount(-1)).toBe('0');
 	});
 
+	it('skips the usage of a cancelled or failed reply but keeps its checkpoint', () => {
+		const discarded = { modelContextUsageDiscarded: true };
+		expect(
+			findLatestModelContextUsage(
+				[
+					{ role: 'assistant', model: 'a', done: true, usage: { input_tokens: 100 } },
+					{
+						role: 'assistant',
+						model: 'a',
+						done: true,
+						usage: { input_tokens: 900 },
+						info: discarded
+					}
+				],
+				'a'
+			)
+		).toEqual({ modelId: 'a', inputTokens: 100, outputTokens: 0 });
+		expect(
+			findLatestModelContextUsage(
+				[
+					{
+						role: 'assistant',
+						model: 'a',
+						done: true,
+						usage: { input_tokens: 900 },
+						info: { ...discarded, modelContextUsage: { modelId: 'a', inputTokens: 500 } }
+					}
+				],
+				'a'
+			)
+		).toEqual({ modelId: 'a', inputTokens: 500 });
+	});
+
 	it('prefers the latest provider invocation alias over cumulative input tokens', () => {
 		expect(getLatestInputTokens({ prompt_tokens: 126_000, input_tokens: 250_000 })).toBe(126_000);
 		expect(getLatestInputTokens({ input_tokens: 256_000 })).toBe(256_000);

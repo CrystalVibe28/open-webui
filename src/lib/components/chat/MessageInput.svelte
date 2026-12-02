@@ -638,7 +638,7 @@
 	const modelContextTooltipId = `model-context-usage-${uuidv4()}`;
 	$: modelContextModel =
 		selectedModelIds.length === 1
-			? $models.find((model) => model.id === selectedModelIds[0])
+			? ($models ?? []).find((model) => model.id === selectedModelIds[0])
 			: null;
 	$: modelContextWindow = modelContextModel?.info?.meta?.context_window;
 	const isArenaModel = (model: { owned_by?: string; arena?: boolean; router?: boolean }) =>

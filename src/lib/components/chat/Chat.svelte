@@ -699,12 +699,6 @@
 		hasToolActivity: boolean;
 		inputTokens?: number;
 		outputTokens?: number;
-		hadUsage: boolean;
-		previousUsage?: Record<string, unknown>;
-		hadInfoUsage: boolean;
-		previousInfoUsage?: Record<string, unknown>;
-		hadError: boolean;
-		previousError?: Record<string, unknown>;
 	};
 	type ModelContextUsageCandidate = ModelContextUsage & { messageId: string };
 
@@ -736,15 +730,8 @@
 		const message = history?.messages?.[messageId];
 		if (!pending || !message) return;
 
-		if (pending.hadUsage) message.usage = structuredClone(pending.previousUsage);
-		else delete message.usage;
-
-		message.info = { ...(message.info ?? {}) };
-		if (pending.hadInfoUsage) message.info.usage = structuredClone(pending.previousInfoUsage);
-		else delete message.info.usage;
-
-		if (pending.hadError) message.error = structuredClone(pending.previousError);
-		else delete message.error;
+		// usage and error belong to the rest of the UI; only keep this reply out of the meter.
+		message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
 	};
 
 	const clearPendingModelContextUsage = (messageIds?: string[]) => {
@@ -812,13 +799,7 @@
 		pendingModelContextUsage.set(message.id, {
 			modelId,
 			baselineToolCount,
-			hasToolActivity: false,
-			hadUsage: Object.prototype.hasOwnProperty.call(message, 'usage'),
-			previousUsage: message.usage ? structuredClone(message.usage) : undefined,
-			hadInfoUsage: Object.prototype.hasOwnProperty.call(message?.info ?? {}, 'usage'),
-			previousInfoUsage: message?.info?.usage ? structuredClone(message.info.usage) : undefined,
-			hadError: Object.prototype.hasOwnProperty.call(message, 'error'),
-			previousError: message.error ? structuredClone(message.error) : undefined
+			hasToolActivity: false
 		});
 		if (previewModelContextUsage?.messageId === message.id) clearContextUsagePreview();
 	};
@@ -860,7 +841,9 @@
 	};
 
 	const commitCompletedModelContextUsage = (message: any) => {
-		if (!pendingModelContextUsage.has(message?.id) || message?.error) return;
+		if (message?.error) return;
+		// A reply this tab did not start (a shared chat) has no pending entry; read it from history.
+		if (!pendingModelContextUsage.has(message?.id)) return hydrateModelContextUsage();
 		if (message?.selectedModelId || message?.arena) return;
 		const modelId = message?.selectedModelId ?? message?.model;
 		const inputTokens = getLatestInputTokens(message?.usage ?? message?.info?.usage);
@@ -893,6 +876,7 @@
 
 	const handleModelContextBranchChange = () => {
 		clearContextUsagePreview();
+		hydrateModelContextUsage();
 	};
 
 	// Chat Input
@@ -1216,11 +1200,11 @@
 		}
 	};
 
-	// A different model has its own context window; drop the meter until it is hydrated again.
+	// A different model has its own context window; read that model's latest checkpoint.
 	let modelContextUsageModelIds = [''];
 	$: if (!equal(selectedModelIds, modelContextUsageModelIds)) {
-		committedModelContextUsage = null;
 		clearContextUsagePreview();
+		hydrateModelContextUsage();
 		modelContextUsageModelIds = structuredClone(selectedModelIds);
 	}
 
@@ -5966,7 +5950,6 @@
 		if (history.messages[message.id].done == true) {
 			const responseMessage = history.messages[message.id];
 			beginModelContextUsage(responseMessage);
-			delete responseMessage.error;
 			responseMessage.done = false;
 			responseMessage.error = null;
 			await tick();

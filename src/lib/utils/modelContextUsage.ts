@@ -15,6 +15,8 @@ type ModelContextUsageMessage = {
 	info?: {
 		usage?: Record<string, unknown>;
 		modelContextUsage?: ModelContextUsage;
+		// Set when a reply is cancelled or fails: its usage stays for the UI but never feeds the meter.
+		modelContextUsageDiscarded?: boolean;
 	};
 	meta?: {
 		model_context_usage?: {
@@ -124,6 +126,7 @@ export const findLatestModelContextUsage = (
 			message?.error ||
 			message?.selectedModelId ||
 			message?.arena ||
+			message?.info?.modelContextUsageDiscarded ||
 			message?.model !== modelId
 		) {
 			continue;
