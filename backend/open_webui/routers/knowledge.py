@@ -33,7 +33,6 @@ from open_webui.models.knowledge import (
     KnowledgeUserResponse,
 )
 from open_webui.models.models import ModelForm, Models
-from open_webui.models.users import Users
 from open_webui.retrieval.external import (
     get_vector_store_ids,
     is_virtual_knowledge_id,
@@ -1343,14 +1342,9 @@ async def get_pending_knowledge_files(
 
     async def event_stream(knowledge_id: str):
         MAX_POLL_DURATION = 3600  # 1 hour max
+        # The route checked access before the first poll; upstream's block below re-checks after each sleep.
+        viewer = user
         for _ in range(MAX_POLL_DURATION // 3):
-            viewer = await Users.get_user_by_id(user.id)
-            if not viewer or viewer.role not in {'admin', 'user'}:
-                return
-            if viewer.role != 'admin' and knowledge.user_id != viewer.id and not await AccessGrants.has_access(
-                user_id=viewer.id, resource_type='knowledge', resource_id=knowledge_id, permission='read'
-            ):
-                return
             visibility = await UserVisibility.load(viewer)
             pending = await Files.get_pending_files_for_knowledge(knowledge_id)
             data = sanitize_user_payload([f.model_dump() for f in pending], visibility)
@@ -1374,6 +1368,7 @@ async def get_pending_knowledge_files(
                 )
             ):
                 break
+            viewer = refreshed_user
 
     return StreamingResponse(
         event_stream(id),

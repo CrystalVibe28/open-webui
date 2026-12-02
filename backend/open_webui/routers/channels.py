@@ -184,9 +184,11 @@ async def get_channel_visible_user_ids(channel: ChannelModel, user, db) -> Optio
     return list(set(audience_ids) & visibility.user_ids)
 
 
-def require_visible_user_mentions(content: str, visibility: UserVisibility) -> None:
+def require_visible_user_mentions(content: str, visibility: UserVisibility, previous: str | None = None) -> None:
+    # Mentions already in the edited message stay valid even if their user is no longer visible.
+    existing = {mention['id'] for mention in extract_mentions(previous or '') if mention['id_type'] == 'U'}
     for mention in extract_mentions(content):
-        if mention['id_type'] == 'U' and not visibility.can_see(mention['id']):
+        if mention['id_type'] == 'U' and mention['id'] not in existing and not visibility.can_see(mention['id']):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.USER_NOT_FOUND)
 
 
@@ -307,11 +309,9 @@ async def get_dm_channel_by_user_id(
 ):
     await check_channels_access(request, user)
     existing_channel = await Channels.get_dm_channel_by_user_ids([user.id, user_id], db=db)
-    if existing_channel and await Channels.is_user_channel_member(existing_channel.id, user.id, db=db):
-        visibility = await UserVisibility.load(user, db=db)
-        visibility = await visibility.for_channel(existing_channel, db=db)
-        visibility.require_user(user_id)
-    else:
+    # An existing DM between the two users is itself what makes the peer visible here, even
+    # after either side hid it (is_active=False); only a new DM needs the group-based check.
+    if not existing_channel:
         await require_channel_user_ids_visible(user, [user_id], [], db)
     try:
         if existing_channel:
@@ -1184,8 +1184,12 @@ async def send_notification(request, channel, message, active_user_ids, db=None)
         if not member:
             continue
         # Both delivery paths below send the message to this recipient, so apply their visibility first.
-        visibility = await UserVisibility.load(u, db=db)
-        visibility = await visibility.for_channel(channel, db=db)
+        try:
+            visibility = await UserVisibility.load(u, db=db)
+            visibility = await visibility.for_channel(channel, db=db)
+        except HTTPException:
+            # This recipient cannot read the channel (no permission, inactive, inherited-only); skip only them.
+            continue
         if not visibility.can_see(message.user_id):
             continue
         content = sanitize_user_payload(message.content, visibility)
@@ -1872,7 +1876,7 @@ async def update_message_by_id(
 
     visibility = await UserVisibility.load(user, db=db)
     visibility = await visibility.for_channel(channel, db=db)
-    require_visible_user_mentions(form_data.content, visibility)
+    require_visible_user_mentions(form_data.content, visibility, previous=message.content)
 
     form_data.meta = None
     try:

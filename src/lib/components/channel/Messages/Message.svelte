@@ -686,6 +686,7 @@
 										id={renderedMessageId}
 										output={messageOutput}
 										done={message?.meta?.done ?? false}
+										channelId={channel?.id}
 										allowEmbeds={false}
 									/>
 								{:else if (message?.content ?? '').trim() === '' && message?.meta?.model_id}

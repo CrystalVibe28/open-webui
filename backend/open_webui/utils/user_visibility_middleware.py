@@ -3,6 +3,9 @@
 Directory filtering/authorization happens in the routes before pagination. This
 last serialization boundary also covers embedded owners on shared resources and
 old message/reaction payloads. It does not buffer SSE, files or websocket frames.
+
+Routes that relay bytes they do not own (machine proxy, MCP app RPC, stored file
+content) set `request.state.raw_response = True`; their bodies pass through unchanged.
 """
 
 from fastapi import HTTPException
@@ -29,6 +32,8 @@ class UserVisibilityMiddleware:
                 user = scope.get('state', {}).get('user')
                 shared = scope.get('path', '').startswith('/api/v1/chats/share/')
                 if (user is not None and user.role != 'admin' or shared and user is None) and (
+                    not scope.get('state', {}).get('raw_response')
+                ) and (
                     headers.get('content-type', '').split(';')[0] == 'application/json'
                     and 200 <= message['status'] < 300
                     and message['status'] not in {204, 206}
@@ -41,7 +46,14 @@ class UserVisibilityMiddleware:
                 chunks.append(message.get('body', b''))
                 if message.get('more_body', False):
                     return
-                data = JSONCodec.loads(b''.join(chunks))
+                body = b''.join(chunks)
+                try:
+                    data = JSONCodec.loads(body)
+                except ValueError:
+                    # Not JSON after all (empty or invalid body): send it as the route produced it.
+                    await send(start)
+                    await send({'type': 'http.response.body', 'body': body})
+                    return
                 data = await self._sanitize(scope, data)
                 body = JSONCodec.dumps(data).encode('utf-8')
                 headers = MutableHeaders(scope=start)
@@ -62,7 +74,12 @@ class UserVisibilityMiddleware:
         from open_webui.utils.user_visibility import UserVisibility
 
         user = scope.get('state', {}).get('user')
-        visibility = await UserVisibility.load(user) if user is not None else UserVisibility('', set(), set())
+        # A pending account reads shared chats as an anonymous viewer (the share route treats it as one).
+        visibility = (
+            await UserVisibility.load(user)
+            if user is not None and user.role != 'pending'
+            else UserVisibility('', set(), set())
+        )
         path = scope.get('path', '')
         channel_id = None
         if path.startswith('/api/v1/channels/'):

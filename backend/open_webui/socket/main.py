@@ -162,6 +162,12 @@ class PrivacyAsyncServer(socketio.AsyncServer):
         elif target is None and event == 'events:note' and isinstance(data, dict) and data.get('id'):
             target = f"note:{data['id']}"
         recipients = await self._privacy_recipients(event, data, str(target) if target else None)
+        # Yjs state/update bytes and note page content are document content, not identities:
+        # never walk them, and never rewrite mentions inside them.
+        opaque = {}
+        if isinstance(event, str) and event.startswith('ydoc:') and isinstance(data, dict):
+            opaque = {key: data[key] for key in ('state', 'update', 'content') if key in data}
+        payload = {key: value for key, value in data.items() if key not in opaque} if opaque else data
         sent_sessions = set()
         for sid, user, visibility in recipients:
             skipped = skip_sid if isinstance(skip_sid, (list, tuple, set)) else [skip_sid]
@@ -177,8 +183,10 @@ class PrivacyAsyncServer(socketio.AsyncServer):
                 if actor_id and not visibility.can_see(actor_id):
                     continue
 
-            clean = sanitize_user_payload(data, visibility)
+            clean = sanitize_user_payload(payload, visibility)
             clean = self._sanitize_session_ids(clean, visibility)
+            if opaque:
+                clean = {**clean, **opaque}
             if note_room:
                 clean = self._keep_note_page(data, clean)
             if event == 'ydoc:document:state' and isinstance(clean, dict) and isinstance(clean.get('sessions'), list):
@@ -253,6 +261,9 @@ class PrivacyAsyncServer(socketio.AsyncServer):
         if not resource_id:
             return []
         resource_room = f'{prefix}{resource_id}'
+        if resource_type == 'channel' and target.startswith('user:'):
+            # Personal channel state (channel:mute) goes to that user's own sessions.
+            return get_session_ids_by_user_ids([target.removeprefix('user:')])
         is_sid_target = target in SESSION_POOL
         if target != resource_room and not is_sid_target:
             return []
@@ -298,7 +309,8 @@ class PrivacyAsyncServer(socketio.AsyncServer):
         elif event.startswith('ydoc:') and document_id:
             normalized = normalize_document_id(document_id)
             if normalized.startswith('note:'):
-                note_id = normalized.removeprefix('note:')
+                # Note documents are `note:<id>:page:<page_id>:<generation>`.
+                note_id = normalized.split(':')[1]
         note = await Notes.get_note_by_id(note_id) if note_id else None
         if note_id and not note:
             return []
@@ -838,6 +850,14 @@ async def leave_room_for_users(room: str, user_ids: list[str]):
                 await leave_note(sid, {'note_id': room.removeprefix('note:')})
             else:
                 await sio.leave_room(sid, room)
+                session = SESSION_POOL.get(sid)
+                channel_id = room.removeprefix('channel:')
+                if room.startswith('channel:') and session and channel_id in session.get('channel_ids', []):
+                    # PrivacyAsyncServer finds channel recipients through this index too.
+                    SESSION_POOL[sid] = {
+                        **session,
+                        'channel_ids': [item for item in session['channel_ids'] if item != channel_id],
+                    }
         except Exception as e:
             log.debug('Failed to make session %s leave room %s: %s', sid, room, e)
 

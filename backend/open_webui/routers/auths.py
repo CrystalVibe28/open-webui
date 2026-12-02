@@ -1155,7 +1155,8 @@ async def get_admin_details(
             from open_webui.utils.user_visibility import UserVisibility
 
             visibility = await UserVisibility.load(user, db=db)
-            if admin is None or not visibility.can_see(admin.id):
+            # A contact address with no account is published as configured; an account must be visible.
+            if admin is not None and not visibility.can_see(admin.id):
                 raise HTTPException(status_code=404, detail=ERROR_MESSAGES.NOT_FOUND)
 
         return {

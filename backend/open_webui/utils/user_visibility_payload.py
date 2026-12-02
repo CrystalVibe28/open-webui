@@ -33,6 +33,16 @@ _OPAQUE_FIELDS = {'params', 'valves', 'user_valves', 'settings', 'permissions', 
 _EMBEDDED = {'data': ('files',), 'meta': ('access_grants', 'knowledge')}
 
 
+def mention_safe_bounds(content: str, start: int, end: int) -> tuple[int, int]:
+    """Widen a slice so it never cuts a <@U:…> mention, which the sanitiser only recognises whole."""
+    for match in _MENTION.finditer(content):
+        if match.start() < start < match.end():
+            start = match.start()
+        if match.start() < end < match.end():
+            end = match.end()
+    return start, end
+
+
 def sanitize_user_payload(data, visibility: UserVisibility):
     """Never mutate a broadcast/DB payload shared by multiple recipients."""
     if visibility.user_ids is None:
@@ -105,6 +115,13 @@ def _field(key, value, visibility, *, resource, hidden_owner):
         return value if visibility.can_see(value) else ''
     if key == 'user_ids' and isinstance(value, list):
         return [uid for uid in value if visibility.can_see(uid)]
+    if key == 'reactions' and isinstance(value, list):
+        # A reaction left only by hidden users would render as an empty "0" button.
+        return [
+            reaction
+            for reaction in _walk(value, visibility)
+            if not (isinstance(reaction, dict) and reaction.get('users') == [] and reaction.get('count') == 0)
+        ]
     if key in _USER_LISTS and isinstance(value, list):
         return [
             clean

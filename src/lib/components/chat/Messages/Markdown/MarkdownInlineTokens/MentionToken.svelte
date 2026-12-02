@@ -43,14 +43,15 @@
 	let id = '';
 	let openPreview = false;
 	let resolvedUser = null;
-	let requestedUserId: string | null = null;
+	// `${channelId}:${userId}`: the same user can resolve differently inside and outside a channel.
+	let requestedUserKey: string | null = null;
 	let userUnavailable = false;
 
 	$: if (token && $i18n && $models && $channels) {
-		init(resolvedUser, userUnavailable);
+		init(resolvedUser, userUnavailable, $channelContext);
 	}
 
-	const init = (user, unavailable) => {
+	const init = (user, unavailable, channelId: string | null) => {
 		const _id = token?.id;
 		triggerChar = token?.triggerChar ?? '@';
 
@@ -97,7 +98,7 @@
 				label =
 					user?.id === id
 						? user.name
-						: unavailable && requestedUserId === id
+						: unavailable && requestedUserKey === `${channelId ?? ''}:${id}`
 							? $i18n.t('Unknown')
 							: label;
 			} else if (idType === 'M') {
@@ -113,28 +114,29 @@
 		if (
 			browser &&
 			idType === 'U' &&
-			requestedUserId !== id &&
+			requestedUserKey !== `${channelId ?? ''}:${id}` &&
 			(!token?.label ||
 				token.label === _id ||
 				token.label === id ||
 				/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(token.label))
 		) {
-			requestedUserId = id;
+			requestedUserKey = `${channelId ?? ''}:${id}`;
 			resolvedUser = null;
 			userUnavailable = false;
-			resolveUser(id);
+			resolveUser(id, channelId);
 		}
 	};
 
-	async function resolveUser(userId: string) {
+	async function resolveUser(userId: string, channelId: string | null) {
+		const key = `${channelId ?? ''}:${userId}`;
 		try {
-			const user = await loadMentionUser(localStorage.token, userId, $channelContext);
-			if (requestedUserId === userId) {
+			const user = await loadMentionUser(localStorage.token, userId, channelId);
+			if (requestedUserKey === key) {
 				resolvedUser = user;
 				userUnavailable = !user;
 			}
 		} catch {
-			if (requestedUserId === userId) userUnavailable = true;
+			if (requestedUserKey === key) userUnavailable = true;
 		}
 	}
 </script>
@@ -190,7 +192,9 @@
 			channelId={$channelContext}
 			{openPreview}
 			resolvedUser={resolvedUser?.id === id ? resolvedUser : null}
-			loadingUser={requestedUserId === id && !resolvedUser && !userUnavailable}
+			loadingUser={requestedUserKey === `${$channelContext ?? ''}:${id}` &&
+				!resolvedUser &&
+				!userUnavailable}
 		/>
 	{/if}
 </LinkPreview.Root>

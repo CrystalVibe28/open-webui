@@ -53,7 +53,8 @@ class UserVisibility:
     @classmethod
     async def load_for_request(cls, user, channel_id=None, db=None):
         visibility = await cls.load(user, db=db)
-        if channel_id is None or visibility.user_ids is None:
+        # An empty channel_id (a component outside any channel) means no channel scope.
+        if not channel_id or visibility.user_ids is None:
             return visibility
 
         from open_webui.models.channels import Channels
@@ -83,15 +84,17 @@ class UserVisibility:
             if is_open_channel(channel):
                 return self
             members = await Channels.get_members_by_channel_id(channel.id, db=db)
-            user_ids = {member.user_id for member in members if member.is_active}
+            # Hiding a DM sets is_active=False for that side only; the peer is still the DM's other party.
+            user_ids = {member.user_id for member in members if member.is_active or channel.type == 'dm'}
             return UserVisibility(self.user_id, user_ids, self.group_ids)
 
+        # Channel access follows upstream's effective (inherited) groups; only identity visibility
+        # is limited to direct membership.
         if not await AccessGrants.has_access(
             user_id=self.user_id,
             resource_type='channel',
             resource_id=channel.id,
             permission='read',
-            user_group_ids=self.group_ids,
             db=db,
         ):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
