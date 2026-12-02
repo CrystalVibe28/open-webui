@@ -121,12 +121,13 @@
 		}
 
 		if (chat) {
-			user = token
-				? await getUserInfoById(token, chat.user_id).catch((error) => {
-						console.error(error);
-						return null;
-					})
-				: null;
+			user =
+				token && chat.user_id
+					? await getUserInfoById(token, chat.user_id).catch((error) => {
+							console.error(error);
+							return null;
+						})
+					: null;
 
 			const chatContent = chat.chat;
 
