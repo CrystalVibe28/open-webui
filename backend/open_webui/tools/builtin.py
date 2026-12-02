@@ -1725,8 +1725,18 @@ async def search_users(
         return JSONCodec.dumps({'error': 'Verified user context required'})
 
     try:
+        from open_webui.utils.user_visibility import UserVisibility
+
+        viewer = await Users.get_user_by_id(__user__.get('id'))
+        if not viewer:
+            return JSONCodec.dumps({'error': 'User not found'})
+        visibility = await UserVisibility.load(viewer)
+        user_filter = {'query': query, 'roles': ['user', 'admin']}
+        if visibility.user_ids is not None:
+            # Filter in the query so hidden users never use up the result limit.
+            user_filter['user_ids'] = list(visibility.user_ids)
         result = await Users.get_users(
-            filter={'query': query, 'roles': ['user', 'admin']},
+            filter=user_filter,
             sort={'order_by': 'name', 'direction': 'asc'},
             limit=max(1, min(count, 20)),
         )
