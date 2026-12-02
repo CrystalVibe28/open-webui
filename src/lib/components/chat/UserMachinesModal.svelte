@@ -262,6 +262,14 @@
 		showConfirm = true;
 	}
 
+	// The response sanitiser blanks a hidden owner's id in `context`; `context_id` carries the
+	// same handle (`<kind>:<id>`), so actions on that owner's instance still reach the right one.
+	function instanceContext(instance: any) {
+		const [kind, ...rest] = (instance.context_id ?? '').split(':');
+		const value = rest.join(':');
+		return value ? { [`${kind}_id`]: value } : {};
+	}
+
 	function instanceName(instance: any) {
 		const kind = (instance.context_id ?? '').split(':')[0];
 		if (kind === 'default') return name || $i18n.t('Machine');
@@ -276,7 +284,7 @@
 	// Only running instances offer System info and files: Terminals won't start one for System info.
 	function instanceTarget(instance: any) {
 		if (!machineId || instance.status !== 'running') return null;
-		const context = instance.context ?? {};
+		const context: Record<string, string> = instanceContext(instance);
 		return resolveMachineTarget(machineId, $machines ?? [], localStorage.token ?? '', {
 			userId: context.user_id ?? null,
 			chatId: context.chat_id ?? null,
@@ -311,7 +319,7 @@
 			await templatesApi(
 				`${path(machineId!)}/${action === 'delete' ? 'instance' : action}`,
 				action === 'delete' ? 'DELETE' : 'POST',
-				instance.context ?? {}
+				instanceContext(instance)
 			);
 		} catch (e) {
 			toast.error(`${instanceName(instance)}: ${e instanceof Error ? e.message : e}`);
