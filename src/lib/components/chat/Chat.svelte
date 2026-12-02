@@ -860,7 +860,9 @@
 	};
 
 	const commitCompletedModelContextUsage = (message: any) => {
-		if (!pendingModelContextUsage.has(message?.id) || message?.error) return;
+		if (message?.error) return;
+		// A reply this tab did not start (a shared chat) has no pending entry; read it from history.
+		if (!pendingModelContextUsage.has(message?.id)) return hydrateModelContextUsage();
 		if (message?.selectedModelId || message?.arena) return;
 		const modelId = message?.selectedModelId ?? message?.model;
 		const inputTokens = getLatestInputTokens(message?.usage ?? message?.info?.usage);
