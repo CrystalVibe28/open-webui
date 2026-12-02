@@ -734,6 +734,13 @@
 		message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
 	};
 
+	// The rollback flags the stored message; a caller that writes back its own copy keeps the flag.
+	const keepModelContextUsageDiscarded = (message: any) => {
+		if (history.messages[message?.id]?.info?.modelContextUsageDiscarded) {
+			message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
+		}
+	};
+
 	const clearPendingModelContextUsage = (messageIds?: string[]) => {
 		const ids = messageIds ?? [...pendingModelContextUsage.keys()];
 
@@ -2392,10 +2399,7 @@
 				}
 
 				if (message) {
-					// A rollback above flags the stored message, not this copy; keep the flag.
-					if (history.messages[event.message_id]?.info?.modelContextUsageDiscarded) {
-						message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
-					}
+					keepModelContextUsageDiscarded(message);
 					history.messages[event.message_id] = message;
 				}
 			}
@@ -5685,6 +5689,7 @@
 		).catch(async (error) => {
 			console.log(error);
 			clearPendingModelContextUsage([responseMessage.id]);
+			keepModelContextUsageDiscarded(responseMessage);
 
 			let errorMessage = error;
 			if (error?.error?.message) {
@@ -5810,6 +5815,7 @@
 
 	const handleOpenAIError = (error, responseMessage) => {
 		clearPendingModelContextUsage([responseMessage.id]);
+		keepModelContextUsageDiscarded(responseMessage);
 		const responseFailed = responseMessage.done && responseMessage.error;
 		const errorMessage = getErrorMessage(error, $i18n.t('Server connection failed'));
 		responseMessage.error = { content: errorMessage };
