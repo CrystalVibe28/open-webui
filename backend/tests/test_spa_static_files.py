@@ -24,6 +24,8 @@ class SPAStaticFilesTest(unittest.TestCase):
             (assets / 'old.js').write_text('/* old build */', encoding='utf-8')
             (assets / 'app.css').write_text('body {}', encoding='utf-8')
             (root / '_app' / 'version.json').write_text('{"version":"old"}', encoding='utf-8')
+            (root / '_app' / 'immutable-old').mkdir()
+            (root / '_app' / 'immutable-old' / 'stale.js').write_text('/* not hashed */', encoding='utf-8')
             app = Starlette(routes=[Mount('/', SPAStaticFiles(directory=root, html=True))])
 
             with TestClient(app) as client:
@@ -40,6 +42,7 @@ class SPAStaticFilesTest(unittest.TestCase):
                     response = client.get(url)
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual(response.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+                self.assertIsNone(client.get('/_app/immutable-old/stale.js').headers.get('cache-control'))
 
                 old_etag = client.get('/').headers['etag']
                 index.write_text('<script src="/_app/immutable/new-build.js"></script>', encoding='utf-8')
