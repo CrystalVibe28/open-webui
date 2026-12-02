@@ -1182,8 +1182,12 @@ async def send_notification(request, channel, message, active_user_ids, db=None)
         if not member:
             continue
         # Both delivery paths below send the message to this recipient, so apply their visibility first.
-        visibility = await UserVisibility.load(u, db=db)
-        visibility = await visibility.for_channel(channel, db=db)
+        try:
+            visibility = await UserVisibility.load(u, db=db)
+            visibility = await visibility.for_channel(channel, db=db)
+        except HTTPException:
+            # This recipient cannot read the channel (no permission, inactive, inherited-only); skip only them.
+            continue
         if not visibility.can_see(message.user_id):
             continue
         content = sanitize_user_payload(message.content, visibility)
