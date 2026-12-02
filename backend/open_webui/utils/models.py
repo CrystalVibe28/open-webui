@@ -97,7 +97,8 @@ async def get_upstream_context_window(base_model_id, custom_model_lookup, base_m
     while current_id and current_id not in visited:
         visited.add(current_id)
         upstream = custom_model_lookup.get(current_id)
-        if upstream is not None:
+        # A row without base_model_id overrides a base model of the same id; it is handled below.
+        if upstream is not None and upstream.base_model_id is not None:
             if upstream.meta.context_window is not None:
                 return upstream.meta.context_window
             current_id = upstream.base_model_id
@@ -107,6 +108,16 @@ async def get_upstream_context_window(base_model_id, custom_model_lookup, base_m
             base_model = base_model_lookup.get(current_id.split(':')[0])
         if base_model is None:
             return None
+        # Read the override row itself: get_all_models may not have applied it to base_model yet,
+        # which made the result depend on the order of the rows.
+        override = custom_model_lookup.get(base_model['id'])
+        if (
+            override is not None
+            and override.base_model_id is None
+            and override.is_active
+            and override.meta.context_window is not None
+        ):
+            return override.meta.context_window
         base_meta = (base_model.get('info') or {}).get('meta') or {}
         return base_meta.get('context_window')
     return None
