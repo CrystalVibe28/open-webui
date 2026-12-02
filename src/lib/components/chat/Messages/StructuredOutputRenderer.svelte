@@ -22,6 +22,7 @@
 
 	export let id = '';
 	export let chatId = '';
+	export let channelId: string | null = null;
 	export let messageId = '';
 	export let output: OutputItem[] = [];
 	export let done = true;
@@ -96,6 +97,7 @@
 			>
 				<Markdown
 					id={`${id}-${displayItem.id}`}
+					{channelId}
 					{chatId}
 					{messageId}
 					content={formatMessageContent(displayItem.text)}
@@ -189,6 +191,7 @@
 								<div class="markdown-prose">
 									<Markdown
 										id={`${id}-${displayItem.id}-${detailIndex}-detail`}
+										{channelId}
 										{chatId}
 										{messageId}
 										content={detailToken.text}
@@ -259,6 +262,7 @@
 					<div class="markdown-prose">
 						<Markdown
 							id={`${id}-${displayItem.id}-detail`}
+							{channelId}
 							{chatId}
 							{messageId}
 							content={detailToken.text}
