@@ -261,6 +261,9 @@ class PrivacyAsyncServer(socketio.AsyncServer):
         if not resource_id:
             return []
         resource_room = f'{prefix}{resource_id}'
+        if resource_type == 'channel' and target.startswith('user:'):
+            # Personal channel state (channel:mute) goes to that user's own sessions.
+            return get_session_ids_by_user_ids([target.removeprefix('user:')])
         is_sid_target = target in SESSION_POOL
         if target != resource_room and not is_sid_target:
             return []
@@ -847,6 +850,14 @@ async def leave_room_for_users(room: str, user_ids: list[str]):
                 await leave_note(sid, {'note_id': room.removeprefix('note:')})
             else:
                 await sio.leave_room(sid, room)
+                session = SESSION_POOL.get(sid)
+                channel_id = room.removeprefix('channel:')
+                if room.startswith('channel:') and session and channel_id in session.get('channel_ids', []):
+                    # PrivacyAsyncServer finds channel recipients through this index too.
+                    SESSION_POOL[sid] = {
+                        **session,
+                        'channel_ids': [item for item in session['channel_ids'] if item != channel_id],
+                    }
         except Exception as e:
             log.debug('Failed to make session %s leave room %s: %s', sid, room, e)
 
