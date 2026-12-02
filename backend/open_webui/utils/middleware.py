@@ -4147,6 +4147,8 @@ async def persist_model_context_usage_checkpoint(
         return
 
     message = await Chats.get_message_by_id_and_message_id(chat_id, message_id)
+    if message and message.get('selectedModelId'):
+        return  # a router reply (e.g. continued) is stored under the router id, not the model that used the context
     meta = message.get('meta') if message else None
     await Chats.upsert_message_to_chat_by_id_and_message_id(
         chat_id,
