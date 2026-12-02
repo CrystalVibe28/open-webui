@@ -134,7 +134,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 ### How to read the line ranges
 
 - Ranges are `git blame` attributions: the lines each commit **still owns** at the reference commit named in the section. They are current locations, not the hunks at commit time, and they drift with every upstream merge.
-- Patches merged into `crystalvibe28/main` are measured at `crystalvibe28/main @ 38038f2ee` (upstream base `v0.13.5`).
+- Patches merged into `crystalvibe28/main` are measured at `crystalvibe28/main @ f361a0ba9` (upstream base `v0.13.5`).
 - Patches that are **not merged** are measured at their own branch tip, which sits on a much older upstream base, so their numbers do not match `crystalvibe28/main`.
 - "merge `<hash>`" marks lines of the same patch that were re-resolved during an upstream merge and are now attributed to that merge commit.
 - To measure one file: `git blame --porcelain <ref> -- <path>`, then collect the final line numbers of the lines attributed to the commit.
@@ -142,17 +142,17 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 ### Overview
 
-| #   | Patch                                  | Branch                                | In `crystalvibe28/main`      | Commits                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --- | -------------------------------------- | ------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Preserve `reasoning_content` on replay | `feat/preserve-reasoning-content`     | No — obsolete, do not merge  | `12f510687`, `49ffac82e`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 2   | Model context window metadata          | `feat/model-context-window`           | Yes                          | `d78a5cc29`, `685a7822e`, `6cdb1dfff`, `c77696a7e`                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 3   | Context window usage indicator         | `feat/context-window-usage-indicator` | Yes (partly superseded)      | `b8b0e4e6c`, `622272b51`, `3bc0d45a4`, `724d2640f`, `24534d696`, `8c9a4a59c`, `b9593c9a8`                                                                                                                                                                                                                                                                                                                                                                             |
-| 4   | Fork version suffix                    | `crystalvibe28/dev`                   | Yes                          | `ac7a62d95`, `f249ab0f4`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 5   | GHCR-only image build workflow         | `crystalvibe28/main`                  | Yes                          | `808e1b4d5`, `036b4d6ba`, `26b1cf33a`                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| 6   | Auto-scroll for streamed responses     | `crystalvibe28/fix`                   | Yes (partly superseded)      | `04846ab3b`                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 7   | Analysis group stays active            | `crystalvibe28/fix`                   | Yes (superseded by upstream) | `f82017e24`                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 8   | Group-based user visibility            | `feat/group-user-visibility`          | Yes                          | `3656be046`, `dae17c8ff`, `d8be77741`, `aef77fe61`, `fdc4598d4`, `5297d1781`, `4ee44089c`, `6a03dd13d`, `6c8cc8d02`, `6736092e2`, `732bcd0a6`, `f5bccff0f`, `2ca6d3f08`, `ef8c5c1a3`, `3bd16737a`, `524c25ae1`, `254e72bc7`, `78630d83e`, `3c55910e1`, `094d1b7bf`, `ef2b1536e`, `a3b60c221`, `d0f543568`, `9de67d1bb`, `5fcf14c51`, `e8fdab47c`, `f4363e9b5`, `60b293cd7`, `5b2d5ce94`, `48b748210`, `f48aa1b14`, `3cd0e90a8`, `991704dfe`, `d7b7e974a`, `1cf77b3f2` |
-| 9   | PWA app shell revalidation             | `crystalvibe28/fix`                   | Yes                          | `5b67b4292`, `af332def9`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| #   | Patch                                  | Branch                                | In `crystalvibe28/main`      | Commits                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | -------------------------------------- | ------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Preserve `reasoning_content` on replay | `feat/preserve-reasoning-content`     | No — obsolete, do not merge  | `12f510687`, `49ffac82e`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 2   | Model context window metadata          | `feat/model-context-window`           | Yes                          | `d78a5cc29`, `685a7822e`, `6cdb1dfff`, `c77696a7e`, `504114463`                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 3   | Context window usage indicator         | `feat/context-window-usage-indicator` | Yes (partly superseded)      | `b8b0e4e6c`, `622272b51`, `3bc0d45a4`, `724d2640f`, `24534d696`, `8c9a4a59c`, `b9593c9a8`, `0f7c0e58e`                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 4   | Fork version suffix                    | `crystalvibe28/dev`                   | Yes                          | `ac7a62d95`, `f249ab0f4`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 5   | GHCR-only image build workflow         | `crystalvibe28/main`                  | Yes                          | `808e1b4d5`, `036b4d6ba`, `26b1cf33a`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 6   | Auto-scroll for streamed responses     | `crystalvibe28/fix`                   | Yes (partly superseded)      | `04846ab3b`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 7   | Analysis group stays active            | `crystalvibe28/fix`                   | Yes (superseded by upstream) | `f82017e24`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 8   | Group-based user visibility            | `feat/group-user-visibility`          | Yes                          | `3656be046`, `dae17c8ff`, `d8be77741`, `aef77fe61`, `fdc4598d4`, `5297d1781`, `4ee44089c`, `6a03dd13d`, `6c8cc8d02`, `6736092e2`, `732bcd0a6`, `f5bccff0f`, `2ca6d3f08`, `ef8c5c1a3`, `3bd16737a`, `524c25ae1`, `254e72bc7`, `78630d83e`, `3c55910e1`, `094d1b7bf`, `ef2b1536e`, `a3b60c221`, `d0f543568`, `9de67d1bb`, `5fcf14c51`, `e8fdab47c`, `f4363e9b5`, `60b293cd7`, `5b2d5ce94`, `48b748210`, `f48aa1b14`, `3cd0e90a8`, `991704dfe`, `d7b7e974a`, `1cf77b3f2`, `c8171ac6d`, `f549598c1`, `54865dc91`, `6341d3e8c` |
+| 9   | PWA app shell revalidation             | `crystalvibe28/fix`                   | Yes                          | `5b67b4292`, `af332def9`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ---
 
@@ -228,6 +228,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `685a7822e`: `get_upstream_context_window()` in `utils/models.py`. In `get_all_models`, a custom model without its own value inherits the first value found along its `base_model_id` chain: custom ancestors first, then the native/arena base model (exact id, then the id without the Ollama `:tag`). A `visited` set guards against cycles. The result is written only to the in-memory model list, never to the DB.
 - `6cdb1dfff`: relaxes validation to `ge=0` and adds the validator `coerce_zero_context_window`, which turns `0` into `None`.
 - `c77696a7e`: when the chain reaches a base model, `get_upstream_context_window` reads that base model's active override row (a DB row with the same id and no `base_model_id`) directly. Before, it read the base entry, which `get_all_models` overrides in the same loop, so the result depended on the order of the DB rows (likely with an Ollama `:tag` id). An override row without a value of its own now falls through to the base model's value instead of ending the chain.
+- `504114463`: the override row is also looked up under the base model's tagless Ollama name (`llama3` for `llama3:latest`), as `get_all_models` applies such a row to the first model with that name. Before, a context_window set on that row was not inherited.
 
 **Why**
 
@@ -243,27 +244,32 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `685a7822e` (2026-08-14) `feat(models): inherit context_window from upstream model chain`
 - `6cdb1dfff` (2026-08-27) `fix(models): treat zero context_window as unset`
 - `c77696a7e` (2026-12-02) `fix(models): inherit context_window from overrides regardless of row order`
+- `504114463` (2026-12-02) `fix(models): inherit context_window from tagless ollama overrides`
 
 **Files and line ranges**
 
-`d78a5cc29` (at `crystalvibe28/main @ 38038f2ee`)
+`d78a5cc29` (at `crystalvibe28/main @ f361a0ba9`)
 
 - `backend/open_webui/models/models.py`: no surviving lines (the field line was rewritten by `6cdb1dfff`)
 - `src/lib/apis/index.ts`: 1354
 - `src/lib/components/workspace/Models/ModelEditor.svelte`: 237 (merge `bbc932ab1`: 1467-1472, 1474-1490 — the Context Window row, re-created again in the `v0.13.5` merge with upstream's `base-*` colour classes, between the base model row and the Tags row)
 - `src/lib/i18n/locales/*/translation.json` (63 files): key `Context Window` (zh-TW: `上下文窗口`)
 
-`685a7822e` (at `crystalvibe28/main @ 38038f2ee`)
+`685a7822e` (at `crystalvibe28/main @ f361a0ba9`)
 
-- `backend/open_webui/utils/models.py`: 92-99, 102-110, 121-125, 236, 257, 262-265, 326-334
+- `backend/open_webui/utils/models.py`: 92-99, 102-110, 125-129, 240, 261, 266-269, 330-338
 
-`6cdb1dfff` (at `crystalvibe28/main @ 38038f2ee`, merged by `0fb55dab3` on 2026-10-12)
+`6cdb1dfff` (at `crystalvibe28/main @ f361a0ba9`, merged by `0fb55dab3` on 2026-10-12)
 
 - `backend/open_webui/models/models.py`: 156, 166-179
 
-`c77696a7e` (at `crystalvibe28/main @ 38038f2ee`, merged by `d60edabdb` on 2026-12-02)
+`c77696a7e` (at `crystalvibe28/main @ f361a0ba9`, merged by `d60edabdb` on 2026-12-02)
 
-- `backend/open_webui/utils/models.py`: 100-101, 111-120
+- `backend/open_webui/utils/models.py`: 100-101, 111-112
+
+`504114463` (at `crystalvibe28/main @ f361a0ba9`, merged by `f361a0ba9`)
+
+- `backend/open_webui/utils/models.py`: 113-124
 
 **Merge notes**
 
@@ -299,6 +305,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
   - `24534d696`: `commitCompletedModelContextUsage` hydrates from history when the tab has no pending entry for the reply (a shared chat viewer, or another tab), instead of ignoring it.
   - `8c9a4a59c`: cancelling or failing a reply no longer restores or deletes `message.usage`, `message.info.usage` and `message.error`, which upstream's own usage display and error handling also use. `rollbackPendingModelContextUsage` sets `message.info.modelContextUsageDiscarded = true` instead, and `findLatestModelContextUsage` skips the usage fallback of such a message (a stored checkpoint still counts). The redundant `delete responseMessage.error` in `continueResponse` is gone; upstream sets `error = null` there.
   - `b9593c9a8`: `persist_model_context_usage_checkpoint` returns without writing when the stored message has `selectedModelId` (a router reply), so continuing a router reply no longer stores a checkpoint under the router id.
+  - `0f7c0e58e` (follow-up to `8c9a4a59c`, from a second review): `beginModelContextUsage` no longer turns the usage of a discarded reply into a baseline checkpoint when that reply is continued. In `chatEventHandler` the event works on a shallow copy of the message that is written back at the end, which dropped the flag the rollback had set on the stored message; the write-back now keeps it, and `chat:tasks:cancel` sets it on the copy too, so a shared viewer, which has no pending entry, also flags the cancelled reply.
 
 **Why**
 
@@ -317,13 +324,14 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `24534d696` (2026-12-02) `fix(chat): update the context meter for shared chat viewers`
 - `8c9a4a59c` (2026-12-02) `fix(chat): keep shared usage and errors when a reply is cancelled`
 - `b9593c9a8` (2026-12-02) `fix(chat): skip context checkpoints for router replies`
+- `0f7c0e58e` (2026-12-02) `fix(chat): keep the discarded flag on cancelled replies`
 
 **Files and line ranges**
 
-`b8b0e4e6c` (at `crystalvibe28/main @ 38038f2ee`)
+`b8b0e4e6c` (at `crystalvibe28/main @ f361a0ba9`)
 
 - `backend/open_webui/utils/middleware.py`: 9, 4101-4116, 4130-4132, 4134-4149, 4152-4165, 4168, 4189-4199, 4365, 4369-4380, 4758-4764, 4821-4822, 4895-4896, 4910-4920, 4977-4978, 5113, 5152, 5179, 5220-5221, 5288, 6711, 6726-6728 (merge `ab859ad51`: 5178, 6721; merge `c3bd1bd51`: 4330-4333, upstream's `if continuing: usage = merge_usage(...)` moved above the `chat:completion` event)
-- `src/lib/components/chat/Chat.svelte`: 111-114, 116-117, 696-700, 702-732, 735-758, 760-765, 768-780, 786-791, 797-801, 803-821, 824-833, 835-843, 847-851, 854-856, 862-878, 880-881, 1206, 1373, 2193, 2219-2223, 2262, 3367, 3668, 3790-3794, 4433, 4487, 4497-4498, 5293, 5667, 5678, 5803, 5821, 5952, 6780, 6862, 7001 (merge `c3bd1bd51`: 1204-1205, 1208-1209, the model-change watcher; 3845-3851, the pending-usage clear in the task reconciliation)
+- `src/lib/components/chat/Chat.svelte`: 111-114, 116-117, 696-700, 702-732, 735-758, 760-765, 768-778, 780-781, 787-792, 798-802, 804-822, 825-834, 836-844, 848-852, 855-857, 863-879, 881-882, 1207, 1374, 2194, 2220-2224, 2265, 3376, 3677, 3799-3803, 4442, 4496, 4506-4507, 5302, 5676, 5687, 5812, 5830, 5961, 6789, 6871, 7010 (merge `c3bd1bd51`: 1205-1206, 1209-1210, 3854-3860, the model-change watcher; 3845-3851, the pending-usage clear in the task reconciliation)
 - `src/lib/components/chat/MessageInput.svelte`: 184, 638-640, 642-643, 649-664, 666, 668-671, 674-682, 684-687, 3083, 3130, 3145 (merge `bbc932ab1`: 644-648, `isArenaModel` with the router-model check; 3077-3082, 3084-3129, 3131-3132, the meter markup re-placed with upstream's `base-*` classes)
 - `src/lib/components/chat/Messages.svelte`: 44, 245, 285, 334, 398, 415-416, 418-428, 442, 512 (merge `c3bd1bd51`: 573)
 - `src/lib/components/chat/Messages/Message.svelte`: 26, 157
@@ -332,23 +340,27 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `src/lib/utils/modelContextUsage.test.ts`: 1-6, 10-22, 56-79, 81-107, 109-125, 176 (new; the rest is `622272b51`)
 - `src/lib/i18n/locales/*/translation.json` (63 files): keys `Context Window:`, `Used {{inputTokens}} / {{contextWindow}} tokens`, `Used {{usedPercent}}% ({{remainingPercent}}% remaining)`
 
-`622272b51` (at `crystalvibe28/main @ 38038f2ee`, merged by `06369d6fc` on 2026-10-12)
+`622272b51` (at `crystalvibe28/main @ f361a0ba9`, merged by `06369d6fc` on 2026-10-12)
 
 - `backend/open_webui/utils/middleware.py`: 4117-4129, 4133, 4329, 4344
 - `backend/open_webui/utils/response.py`: no surviving lines (superseded by upstream's `merge_usage`, see "Status")
-- `src/lib/components/chat/Chat.svelte`: 115, 701, 759, 766-767, 781-785, 792-796, 822-823, 834, 852-853, 857-861
+- `src/lib/components/chat/Chat.svelte`: 115, 701, 759, 766-767, 782-786, 793-797, 823-824, 835, 853-854, 858-862
 - `src/lib/components/chat/MessageInput.svelte`: 87-91, 665, 667, 672-673, 683
 - `src/lib/utils/modelContextUsage.ts`: 4, 25, 69-82, 108-109, 136-142
 - `src/lib/utils/modelContextUsage.test.ts`: 7-9, 80, 108, 126-175
 - `scripts/test-model-context-usage.py`: 1-16, 18-73 (new; standalone `unittest`, standard library only; merge `c3bd1bd51`: 17, `usage_counter` added to the extracted names)
 
-2026-12-02 fixes (at `crystalvibe28/main @ 38038f2ee`, merged by `d2bef13eb`)
+2026-12-02 fixes (at `crystalvibe28/main @ f361a0ba9`, merged by `d2bef13eb`)
 
 - `3bc0d45a4`: `src/lib/components/chat/MessageInput.svelte`: 641
-- `724d2640f`: `src/lib/components/chat/Chat.svelte`: 879, 1203, 1207
-- `24534d696`: `src/lib/components/chat/Chat.svelte`: 844-846
-- `8c9a4a59c`: `src/lib/components/chat/Chat.svelte`: 733-734, 802; `src/lib/utils/modelContextUsage.ts`: 18-19, 129; `src/lib/utils/modelContextUsage.test.ts`: 23-55
+- `724d2640f`: `src/lib/components/chat/Chat.svelte`: 880, 1204, 1208
+- `24534d696`: `src/lib/components/chat/Chat.svelte`: 845-847
+- `8c9a4a59c`: `src/lib/components/chat/Chat.svelte`: 733-734, 803; `src/lib/utils/modelContextUsage.ts`: 18-19, 129; `src/lib/utils/modelContextUsage.test.ts`: 23-55
 - `b9593c9a8`: `backend/open_webui/utils/middleware.py`: 4150-4151
+
+`0f7c0e58e` (at `crystalvibe28/main @ f361a0ba9`, merged by `24c6c0988`)
+
+- `src/lib/components/chat/Chat.svelte`: 779, 2225-2226, 2394-2400
 
 **Merge notes**
 
@@ -410,7 +422,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `ac7a62d95` (2026-08-14) `chore(release): bump version to 0.11.0+crystalvibe28.1`
 - `f249ab0f4` (2026-08-14) `chore(release): bump version to 0.11.0+crystalvibe28.2`
 
-**Files and line ranges** (at `crystalvibe28/main @ 38038f2ee`)
+**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
 
 - `package.json`: 3
 - `package-lock.json`: 3, 9
@@ -448,7 +460,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `036b4d6ba` (2026-08-29) `ci: rename Docker image build workflow`
 - `26b1cf33a` (2026-12-02) `ci: publish the image only from crystalvibe28/main`
 
-**Files and line ranges** (at `crystalvibe28/main @ 38038f2ee`)
+**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
 
 `808e1b4d5`
 
@@ -505,7 +517,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 - `04846ab3b` (2026-09-21) `fix(chat): restore auto-scroll for streamed responses`
 
-**Files and line ranges** (at `crystalvibe28/main @ 38038f2ee`)
+**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
 
 - `src/lib/components/chat/MessageInput.svelte`: 1054
 - `src/lib/components/chat/chatScroll.test.ts`: 1-22, 24-35, 55-74, 79-83 (new; merge `ec3b1c2c1`: 23, 36-54; merge `c3bd1bd51`: 75-78)
@@ -540,7 +552,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 - `f82017e24` (2026-09-21) `fix(chat): keep analysis groups active during reasoning`
 
-**Files and line ranges** (at `crystalvibe28/main @ 38038f2ee`)
+**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
 
 - `src/lib/components/chat/Messages/Markdown/ConsecutiveDetailsGroup.svelte`: no surviving lines (replaced by upstream's implementation)
 - `src/lib/components/chat/Messages/Markdown/ConsecutiveDetailsGroup.test.ts`: 1-63 (new)
@@ -590,7 +602,7 @@ Supporting changes:
 - Sharing: in `utils/access_control/__init__.py`, `separate_hidden_access_grants(user_id, user_role, access_grants, existing_grants)` rejects (404) grants to users or groups a non-admin cannot see, and takes the stored grants the caller cannot see out of the list so they can be re-added unchanged. Both public entry points take `existing_grants=` and use it: `filter_allowed_access_grants` (create, silently drops audiences the caller may not grant) and `validate_access_grants` (update, 403 when any audience is not allowed). The policy itself is upstream's, renamed `_filter_access_grants_by_policy` and otherwise unchanged. Every `/access/update` endpoint passes `existing_grants`; create endpoints do not need it.
 - Search: the owner-name match in `models/{knowledge,models,prompts,skills}.py` is AND-ed with the visible user ids, so a search cannot reveal hidden owners.
 - Builtin tools: `search_channel_messages`, `view_channel_message` and `view_channel_thread` in `tools/builtin.py` apply the same rules, so a model cannot leak identities.
-- Workspace search (`6736092e2`): upstream's `GET /api/v1/search` (`routers/search.py`, `v0.12.3`) titles a channel-message result with the author's name and names a DM after its members, as plain strings the sanitiser cannot recognise. `search_workspace` now checks each message author against `UserVisibility.for_channel` (cached per channel) and shows `Unknown User` when the author is hidden; DM names leave out inactive members for non-admins, as the DM rule does. Mentions in the snippet are still rewritten by the middleware, with the viewer's group-based set.
+- Workspace search (`6736092e2`): upstream's `GET /api/v1/search` (`routers/search.py`, `v0.12.3`) titles a channel-message result with the author's name and names a DM after its members, as plain strings the sanitiser cannot recognise. `search_workspace` now checks each message author against `UserVisibility.for_channel` (cached per channel) and shows `Unknown User` when the author is hidden; a DM is named after all its other members, as upstream does (`f549598c1`; a DM peer stays visible after either side hides the DM). Mentions in the snippet are still rewritten by the middleware, with the viewer's group-based set.
 - Frontend: profile image, user info and active-status requests carry `channel_id`; components pass a `channelId` prop or context; null users are tolerated ("Unknown User", `/user.png`).
 - `dae17c8ff` fixes two problems found in testing. Public group channels no longer narrow the visible set, so same-group users can be mentioned there, and `MentionList.svelte` calls `searchUsers` (with `channel_id`) for every role. The group search in `models/groups.py` always applies the `member_id` filter, so the add-member dialog lists only groups the user belongs to.
 - `d8be77741`: in `sanitize_user_payload`, a user object without `id` or `user_id` is nulled when the record that holds it belongs to a hidden user (`_user_object(..., hidden_owner)`). This covers upstream's version history entries, which carry `user: {'name': …}` next to the entry's own `user_id`.
@@ -619,12 +631,12 @@ Supporting changes:
 
 - 2026-12-02 fixes, from a review of the fork against `v0.13.5` (all regressions or gaps of this patch):
   - Note collaboration (`3c55910e1`): since `v0.13.5` a note's Yjs document id is `note:<id>:page:<page_id>:<generation>`. `_privacy_recipients` took everything after `note:` as the note id, found no note and dropped every `ydoc:*` event, for admins too. It now takes `split(':')[1]`. `PrivacyAsyncServer.emit` also takes `state`, `update` and `content` out of a `ydoc:*` payload before sanitising and puts them back unchanged, so the page content in `ydoc:document:state` keeps its mentions and multi-megabyte update arrays are not walked.
-  - Middleware (`094d1b7bf`): a route that relays a body it does not own sets `request.state.raw_response = True` and the middleware passes it through: the machine proxy (`_proxy_machine`), MCP app RPC (`mcp_app_rpc`) and the three file content routes. A body that is not valid JSON (for example empty) is sent as is instead of raising a 500. A pending account reading a shared chat gets the anonymous scope, as the share route treats it.
+  - Middleware (`094d1b7bf`): a route that relays a body it does not own sets `request.state.raw_response = True` and the middleware passes it through: the machine proxy (`_proxy_machine`), MCP app RPC (`mcp_app_rpc`) and the three file content routes. A body that is not valid JSON (for example empty) is sent as is instead of raising a 500. A pending account sees only itself (`c8171ac6d`): its own session (`GET /auths/`) keeps its user, and a shared chat's other users are hidden, as for an anonymous viewer.
   - `send_notification` (`a3b60c221`) skips a recipient whose `for_channel` raises (no Channels permission, left the channel) instead of aborting the rest of the loop.
   - An empty `channel_id` means "no channel" (`d0f543568`), so components outside a channel (the comment `@` picker reuses `MentionList`) no longer get 404 avatars.
   - The builtin tool `search_users` (`9de67d1bb`) filters by `UserVisibility` in the query; it returned every account's name and email.
   - Search snippets (`5fcf14c51`): `mention_safe_bounds` in `user_visibility_payload.py` widens a snippet so it never cuts a `<@U:…>` mention, which the sanitiser only recognises whole. Used by `excerpt` in `routers/search.py` and `chat_search_snippet` in `models/chats.py`.
-  - `GET /templates/{machine_id}/instances` (`e8fdab47c`) is a raw response: `context.user_id` is the handle the client sends back for instance actions, and blanking it turned every action on a hidden owner's instance into a 422. `context_id` already carried the id upstream.
+  - Machine instance actions (`e8fdab47c`, superseded by `54865dc91`): `context.user_id` is the handle the client sends back for instance actions, and the sanitiser blanked it for a hidden owner, which turned every action into a 422. `e8fdab47c` made the list a raw response, which also passed the owner fields through unsanitised; `54865dc91` sanitises the list again and `UserMachinesModal.svelte` derives the handle from `context_id` (`instanceContext`), which upstream already returns.
   - Sockets (`f4363e9b5`): an `events:channel` emit to a `user:{id}` room (`channel:mute`) goes to that user's sessions; it was dropped. `leave_room_for_users` also removes the channel from `SESSION_POOL[sid]['channel_ids']`.
   - `for_channel` (`60b293cd7`) checks channel access with upstream's effective groups, so a user who reaches a standard channel through a parent group can use it. The builtin `search_channel_messages` skips a hit in a channel the caller cannot read instead of failing.
   - `/auths/admin/details` (`5b2d5ce94`) publishes a configured contact address that matches no account; only an account must be visible.
@@ -688,13 +700,17 @@ Supporting changes:
 - `991704dfe` (2026-12-02) `fix: carry the channel scope to mentions and channel avatars`
 - `d7b7e974a` (2026-12-02) `fix: keep hidden authors apart in channels and shared chats`
 - `1cf77b3f2` (2026-12-02) `fix: type the channel id passed to markdown`
+- `c8171ac6d` (2026-12-02) `fix: let pending accounts read their own session`
+- `f549598c1` (2026-12-02) `fix: name dms after all their members in workspace search`
+- `54865dc91` (2026-12-02) `fix: send machine instance actions from context_id`
+- `6341d3e8c` (2026-12-02) `chore: correct the channel notification skip comment`
 
-**Files and line ranges** (at `crystalvibe28/main @ 38038f2ee`)
+**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
 
 `3656be046` — core
 
 - `backend/open_webui/utils/user_visibility.py`: 1-5, 27-31, 37-46, 48-55, 58-70, 72-83, 86, 90, 93-101, 103-107, 109-110, 112-115, 117-129 (new)
-- `backend/open_webui/utils/user_visibility_middleware.py`: 1-5, 9-34, 37-48, 57-76, 83-115 (new)
+- `backend/open_webui/utils/user_visibility_middleware.py`: 1-5, 9-34, 37-48, 57-76, 84-116 (new)
 - `backend/open_webui/utils/user_visibility_payload.py`: 1-27, 29, 34-35, 46-52, 54-55, 58-59, 62-65, 70-91, 94-98, 109-112, 114-117, 125-141, 144-145, 149-151, 153-165 (new; merge `1de5f4cbd`: 56-57, `'app'` added to the exempt roles)
 - `backend/open_webui/utils/access_control/__init__.py`: 330-331, 338, 368 (merge `c3bd1bd51`: 236, 291-329, 332-337, 339-340, 343-367, 369, 377, 380-385, 388-390, 393 — the rewrite on top of upstream's `v0.13.0` policy: `_filter_access_grants_by_policy`, `separate_hidden_access_grants`, and the `existing_grants` wrappers `filter_allowed_access_grants` / `validate_access_grants`)
 - `backend/open_webui/main.py`: 226, 776-777
@@ -789,7 +805,7 @@ Supporting changes:
 
 `6736092e2`
 
-- `backend/open_webui/routers/search.py`: 7, 23, 174-185, 190, 197-200, 482-484, 488
+- `backend/open_webui/routers/search.py`: 7, 23, 174-185, 480-482, 486
 
 `732bcd0a6`
 
@@ -823,7 +839,7 @@ Supporting changes:
 
 `78630d83e`
 
-- `backend/open_webui/routers/templates.py`: 11, 178-179, 190, 193
+- `backend/open_webui/routers/templates.py`: 11, 178-179, 187, 190
 
 `3c55910e1`
 
@@ -834,7 +850,7 @@ Supporting changes:
 - `backend/open_webui/routers/files.py`: 846, 851, 912, 914, 962, 964
 - `backend/open_webui/routers/machines.py`: 584
 - `backend/open_webui/routers/tools.py`: 327
-- `backend/open_webui/utils/user_visibility_middleware.py`: 6-8, 35-36, 49-56, 77-82
+- `backend/open_webui/utils/user_visibility_middleware.py`: 6-8, 35-36, 49-56
 
 `ef2b1536e`
 
@@ -843,7 +859,7 @@ Supporting changes:
 
 `a3b60c221`
 
-- `backend/open_webui/routers/channels.py`: 1187-1192
+- `backend/open_webui/routers/channels.py`: 1187-1190, 1192
 
 `d0f543568`
 
@@ -861,7 +877,7 @@ Supporting changes:
 
 `e8fdab47c`
 
-- `backend/open_webui/routers/templates.py`: 171, 180-182
+- `backend/open_webui/routers/templates.py`: no surviving lines (reverted by `54865dc91`)
 
 `f4363e9b5`
 
@@ -908,6 +924,25 @@ Supporting changes:
 - `src/lib/components/chat/Messages/Markdown.svelte`: 43
 - `src/lib/components/chat/Messages/Markdown/MarkdownInlineTokens/MentionToken.svelte`: 54
 
+Second-review fixes (merged by `b14847014`)
+
+`c8171ac6d`
+
+- `backend/open_webui/utils/user_visibility_middleware.py`: 77-83
+
+`f549598c1`
+
+- `backend/open_webui/routers/search.py`: 190, 197-198
+
+`54865dc91`
+
+- `backend/open_webui/routers/templates.py`: 171
+- `src/lib/components/chat/UserMachinesModal.svelte`: 265-272, 287, 322
+
+`6341d3e8c`
+
+- `backend/open_webui/routers/channels.py`: 1191
+
 **Merge notes**
 
 - This is the largest and most conflict-prone patch, and it has **no automated tests** (the tests written during development were removed before the commit). After every upstream merge, re-check by hand as a non-admin user: user search, mention lists, channel member lists, the add-member dialog and profile previews. Since `v0.12.0` also check a shared chat with "Allow replies" (typing line, sender names) and the version history of a shared model, tool or skill. Since the 2026-10-12 audit also check: "Export All Chats" after cloning someone else's shared chat, `@model` in a public channel, the sidebar avatar of a DM with someone outside the viewer's groups, and the Tools page (it must not return 500).
@@ -929,7 +964,7 @@ Supporting changes:
   - A response that is not `application/json` (NDJSON, SSE, a download) skips the middleware. The two that carry identities sanitise by hand: the chat export in `routers/chats.py` and the pending-file stream in `routers/knowledge.py`.
   - A new input that takes user ids (like calendar `attendees`) needs its own `visibility.require_user` check; the grant filter only covers `access_grants`.
 - `model_response_handler` in `routers/channels.py` is upstream code with the fork's naming woven in (`author_label`, the `is_open_channel` switch, `visibility.filter_users`). If upstream rewrites how the thread history is built, re-apply all three, or a public-channel reply can name users its readers may not see. The chat completion it starts still runs as the caller, so a model system prompt that uses `{{USER_NAME}}` is outside this protection.
-- Routes that relay a body the fork does not own set `request.state.raw_response = True` (`094d1b7bf`, `e8fdab47c`); the middleware passes their bodies through. A new upstream proxy or file route returning `application/json` needs the same marker, or its JSON is rewritten. Anything such a route returns about users must be filtered by hand.
+- Routes that relay a body the fork does not own set `request.state.raw_response = True` (`094d1b7bf`); the middleware passes their bodies through. A new upstream proxy or file route returning `application/json` needs the same marker, or its JSON is rewritten. Anything such a route returns about users must be filtered by hand.
 - Known and left alone after the 2026-12-02 review (upstream behaviour or defence in depth, not regressions of this patch): the anchor text (`meta.anchor`) of a comment can quote a hidden user's mention; `GET /folders/{id}/shared/chats?user_ids=` accepts any id as a filter; search matches raw text, so searching a hidden user's name can still surface a message whose snippet shows `@Unknown`; an `events` emit to a list of `note:` rooms is not routed through `_privacy_recipients` (no caller does this); the middleware's per-request `UserVisibility.load` and per-channel `for_channel`, and the socket layer's `SESSION_POOL` scan per protected emit, are not cached.
 - Known and left alone: the Overview graph labels user nodes with the viewer when the chat owner is hidden; workspace cards show "Deleted User" for a hidden author; `/api/usage` exposes the instance-wide active user count to every user unless `ENABLE_PUBLIC_ACTIVE_USERS_COUNT=false`; the channel typing event forwards client-supplied data.
 - `app.add_middleware(UserVisibilityMiddleware)` must stay registered before `CompressMiddleware`, so it sees uncompressed JSON.
@@ -992,7 +1027,7 @@ Supporting changes:
 - `5b67b4292` (2026-09-26) `fix(pwa): revalidate app shell after deployment updates`
 - `af332def9` (2026-12-02) `fix(pwa): match immutable assets on directory boundaries`
 
-**Files and line ranges** (at `crystalvibe28/main @ 38038f2ee`)
+**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
 
 - `backend/open_webui/utils/spa_static_files.py`: 1-14, 18-26 (new; merge `bbc932ab1`: 16-17, the `_app/immutable` branch)
 - `backend/tests/test_spa_static_files.py`: 1-26, 29-43, 46-61 (new; merge `bbc932ab1`: 44, the immutable assertion)
