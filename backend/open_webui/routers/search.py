@@ -187,17 +187,15 @@ async def search_workspace(  # noqa: C901 — keep permission scoping and source
     if direct_message_ids:
         members = (
             await db.execute(
-                select(ChannelMember.channel_id, User.name, ChannelMember.is_active)
+                select(ChannelMember.channel_id, User.name)
                 .join(User, User.id == ChannelMember.user_id)
                 .where(ChannelMember.channel_id.in_(direct_message_ids), User.id != user.id)
                 .order_by(User.name, User.id)
             )
         ).all()
         participants = {channel_id: [] for channel_id in direct_message_ids}
-        for channel_id, name, is_active in members:
-            # A DM shows its active members only, as UserVisibility.for_channel does.
-            if is_active or visibility.user_ids is None:
-                participants[channel_id].append(name)
+        for channel_id, name in members:
+            participants[channel_id].append(name)
         for channel_id, names in participants.items():
             channel_names[channel_id] = ', '.join(names) or user.name
     scopes = [SearchScope(id='folder:' + f.id, name=f.name, kind='folder') for f in folder_rows]
