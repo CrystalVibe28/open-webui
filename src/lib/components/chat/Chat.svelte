@@ -893,6 +893,7 @@
 
 	const handleModelContextBranchChange = () => {
 		clearContextUsagePreview();
+		hydrateModelContextUsage();
 	};
 
 	// Chat Input
@@ -1216,11 +1217,11 @@
 		}
 	};
 
-	// A different model has its own context window; drop the meter until it is hydrated again.
+	// A different model has its own context window; read that model's latest checkpoint.
 	let modelContextUsageModelIds = [''];
 	$: if (!equal(selectedModelIds, modelContextUsageModelIds)) {
-		committedModelContextUsage = null;
 		clearContextUsagePreview();
+		hydrateModelContextUsage();
 		modelContextUsageModelIds = structuredClone(selectedModelIds);
 	}
 
