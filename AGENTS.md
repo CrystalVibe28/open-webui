@@ -134,7 +134,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 ### How to read the line ranges
 
 - Ranges are `git blame` attributions: the lines each commit **still owns** at the reference commit named in the section. They are current locations, not the hunks at commit time, and they drift with every upstream merge.
-- Patches merged into `crystalvibe28/main` are measured at `crystalvibe28/main @ f361a0ba9` (upstream base `v0.13.5`).
+- Patches merged into `crystalvibe28/main` are measured at `crystalvibe28/main @ f3d154c00` (upstream base `v0.13.5`).
 - Patches that are **not merged** are measured at their own branch tip, which sits on a much older upstream base, so their numbers do not match `crystalvibe28/main`.
 - "merge `<hash>`" marks lines of the same patch that were re-resolved during an upstream merge and are now attributed to that merge commit.
 - To measure one file: `git blame --porcelain <ref> -- <path>`, then collect the final line numbers of the lines attributed to the commit.
@@ -146,7 +146,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 | --- | -------------------------------------- | ------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Preserve `reasoning_content` on replay | `feat/preserve-reasoning-content`     | No — obsolete, do not merge  | `12f510687`, `49ffac82e`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 2   | Model context window metadata          | `feat/model-context-window`           | Yes                          | `d78a5cc29`, `685a7822e`, `6cdb1dfff`, `c77696a7e`, `504114463`                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 3   | Context window usage indicator         | `feat/context-window-usage-indicator` | Yes (partly superseded)      | `b8b0e4e6c`, `622272b51`, `3bc0d45a4`, `724d2640f`, `24534d696`, `8c9a4a59c`, `b9593c9a8`, `0f7c0e58e`                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 3   | Context window usage indicator         | `feat/context-window-usage-indicator` | Yes (partly superseded)      | `b8b0e4e6c`, `622272b51`, `3bc0d45a4`, `724d2640f`, `24534d696`, `8c9a4a59c`, `b9593c9a8`, `0f7c0e58e`, `1f6fade5a`, `d022fd3f1`                                                                                                                                                                                                                                                                                                                                                                                          |
 | 4   | Fork version suffix                    | `crystalvibe28/dev`                   | Yes                          | `ac7a62d95`, `f249ab0f4`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 5   | GHCR-only image build workflow         | `crystalvibe28/main`                  | Yes                          | `808e1b4d5`, `036b4d6ba`, `26b1cf33a`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 6   | Auto-scroll for streamed responses     | `crystalvibe28/fix`                   | Yes (partly superseded)      | `04846ab3b`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -248,26 +248,26 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 **Files and line ranges**
 
-`d78a5cc29` (at `crystalvibe28/main @ f361a0ba9`)
+`d78a5cc29` (at `crystalvibe28/main @ f3d154c00`)
 
 - `backend/open_webui/models/models.py`: no surviving lines (the field line was rewritten by `6cdb1dfff`)
 - `src/lib/apis/index.ts`: 1354
 - `src/lib/components/workspace/Models/ModelEditor.svelte`: 237 (merge `bbc932ab1`: 1467-1472, 1474-1490 — the Context Window row, re-created again in the `v0.13.5` merge with upstream's `base-*` colour classes, between the base model row and the Tags row)
 - `src/lib/i18n/locales/*/translation.json` (63 files): key `Context Window` (zh-TW: `上下文窗口`)
 
-`685a7822e` (at `crystalvibe28/main @ f361a0ba9`)
+`685a7822e` (at `crystalvibe28/main @ f3d154c00`)
 
 - `backend/open_webui/utils/models.py`: 92-99, 102-110, 125-129, 240, 261, 266-269, 330-338
 
-`6cdb1dfff` (at `crystalvibe28/main @ f361a0ba9`, merged by `0fb55dab3` on 2026-10-12)
+`6cdb1dfff` (at `crystalvibe28/main @ f3d154c00`, merged by `0fb55dab3` on 2026-10-12)
 
 - `backend/open_webui/models/models.py`: 156, 166-179
 
-`c77696a7e` (at `crystalvibe28/main @ f361a0ba9`, merged by `d60edabdb` on 2026-12-02)
+`c77696a7e` (at `crystalvibe28/main @ f3d154c00`, merged by `d60edabdb` on 2026-12-02)
 
 - `backend/open_webui/utils/models.py`: 100-101, 111-112
 
-`504114463` (at `crystalvibe28/main @ f361a0ba9`, merged by `f361a0ba9`)
+`504114463` (at `crystalvibe28/main @ f3d154c00`, merged by `f361a0ba9`)
 
 - `backend/open_webui/utils/models.py`: 113-124
 
@@ -306,6 +306,8 @@ Every commit made in this fork must be reflected in this file. Do this as part o
   - `8c9a4a59c`: cancelling or failing a reply no longer restores or deletes `message.usage`, `message.info.usage` and `message.error`, which upstream's own usage display and error handling also use. `rollbackPendingModelContextUsage` sets `message.info.modelContextUsageDiscarded = true` instead, and `findLatestModelContextUsage` skips the usage fallback of such a message (a stored checkpoint still counts). The redundant `delete responseMessage.error` in `continueResponse` is gone; upstream sets `error = null` there.
   - `b9593c9a8`: `persist_model_context_usage_checkpoint` returns without writing when the stored message has `selectedModelId` (a router reply), so continuing a router reply no longer stores a checkpoint under the router id.
   - `0f7c0e58e` (follow-up to `8c9a4a59c`, from a second review): `beginModelContextUsage` no longer turns the usage of a discarded reply into a baseline checkpoint when that reply is continued. In `chatEventHandler` the event works on a shallow copy of the message that is written back at the end, which dropped the flag the rollback had set on the stored message; the write-back now keeps it, and `chat:tasks:cancel` sets it on the copy too, so a shared viewer, which has no pending entry, also flags the cancelled reply.
+  - `1f6fade5a` (from a third review): `handleOpenAIError` and the `.catch` of the socket request also write back their own copy of the reply after the rollback. All three write-backs now go through `keepModelContextUsageDiscarded(message)`, which copies the flag from the stored message.
+  - `d022fd3f1`: when a reply is continued, both response handlers in `middleware.py` first store the reply's existing usage as its checkpoint. They now read it through `get_baseline_usage(message)`, which returns `None` for usage marked `incomplete`, as the backend stores it for a cancelled reply. Before, continuing a cancelled reply stored the cancelled usage as a checkpoint, which outranks the discarded flag in `findLatestModelContextUsage` if the continuation fails too. A reply cut off by `finish_reason: length` is also `incomplete`; it loses only the baseline, and the completed continuation stores its own checkpoint.
 
 **Why**
 
@@ -325,13 +327,15 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `8c9a4a59c` (2026-12-02) `fix(chat): keep shared usage and errors when a reply is cancelled`
 - `b9593c9a8` (2026-12-02) `fix(chat): skip context checkpoints for router replies`
 - `0f7c0e58e` (2026-12-02) `fix(chat): keep the discarded flag on cancelled replies`
+- `1f6fade5a` (2026-12-02) `fix(chat): keep the discarded flag when an error rewrites the reply`
+- `d022fd3f1` (2026-12-02) `fix(chat): skip cancelled usage as the checkpoint baseline on continue`
 
 **Files and line ranges**
 
-`b8b0e4e6c` (at `crystalvibe28/main @ f361a0ba9`)
+`b8b0e4e6c` (at `crystalvibe28/main @ f3d154c00`)
 
-- `backend/open_webui/utils/middleware.py`: 9, 4101-4116, 4130-4132, 4134-4149, 4152-4165, 4168, 4189-4199, 4365, 4369-4380, 4758-4764, 4821-4822, 4895-4896, 4910-4920, 4977-4978, 5113, 5152, 5179, 5220-5221, 5288, 6711, 6726-6728 (merge `ab859ad51`: 5178, 6721; merge `c3bd1bd51`: 4330-4333, upstream's `if continuing: usage = merge_usage(...)` moved above the `chat:completion` event)
-- `src/lib/components/chat/Chat.svelte`: 111-114, 116-117, 696-700, 702-732, 735-758, 760-765, 768-778, 780-781, 787-792, 798-802, 804-822, 825-834, 836-844, 848-852, 855-857, 863-879, 881-882, 1207, 1374, 2194, 2220-2224, 2265, 3376, 3677, 3799-3803, 4442, 4496, 4506-4507, 5302, 5676, 5687, 5812, 5830, 5961, 6789, 6871, 7010 (merge `c3bd1bd51`: 1205-1206, 1209-1210, 3854-3860, the model-change watcher; 3845-3851, the pending-usage clear in the task reconciliation)
+- `backend/open_webui/utils/middleware.py`: 9, 4101-4116, 4130-4132, 4134-4138, 4145-4155, 4158-4171, 4174, 4195-4203, 4205, 4371, 4375-4386, 4764-4768, 4770, 4827-4828, 4901-4902, 4916-4926, 4983-4984, 5119, 5158, 5185, 5226-5227, 5294, 6717, 6732-6734 (merge `ab859ad51`: 5184, 6727; merge `c3bd1bd51`: 4336-4339, upstream's `if continuing: usage = merge_usage(...)` moved above the `chat:completion` event)
+- `src/lib/components/chat/Chat.svelte`: 111-114, 116-117, 696-700, 702-732, 735-736, 744-765, 767-772, 775-785, 787-788, 794-799, 805-809, 811-829, 832-841, 843-851, 855-859, 862-864, 870-886, 888-889, 1214, 1381, 2201, 2227-2231, 2272, 3380, 3681, 3803-3807, 4446, 4500, 4510-4511, 5306, 5680, 5691, 5817, 5836, 5967, 6795, 6877, 7016 (merge `c3bd1bd51`: 1212-1213, 1216-1217, 3858-3864, the model-change watcher; 3845-3851, the pending-usage clear in the task reconciliation)
 - `src/lib/components/chat/MessageInput.svelte`: 184, 638-640, 642-643, 649-664, 666, 668-671, 674-682, 684-687, 3083, 3130, 3145 (merge `bbc932ab1`: 644-648, `isArenaModel` with the router-model check; 3077-3082, 3084-3129, 3131-3132, the meter markup re-placed with upstream's `base-*` classes)
 - `src/lib/components/chat/Messages.svelte`: 44, 245, 285, 334, 398, 415-416, 418-428, 442, 512 (merge `c3bd1bd51`: 573)
 - `src/lib/components/chat/Messages/Message.svelte`: 26, 157
@@ -340,27 +344,36 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `src/lib/utils/modelContextUsage.test.ts`: 1-6, 10-22, 56-79, 81-107, 109-125, 176 (new; the rest is `622272b51`)
 - `src/lib/i18n/locales/*/translation.json` (63 files): keys `Context Window:`, `Used {{inputTokens}} / {{contextWindow}} tokens`, `Used {{usedPercent}}% ({{remainingPercent}}% remaining)`
 
-`622272b51` (at `crystalvibe28/main @ f361a0ba9`, merged by `06369d6fc` on 2026-10-12)
+`622272b51` (at `crystalvibe28/main @ f3d154c00`, merged by `06369d6fc` on 2026-10-12)
 
-- `backend/open_webui/utils/middleware.py`: 4117-4129, 4133, 4329, 4344
+- `backend/open_webui/utils/middleware.py`: 4117-4129, 4133, 4335, 4350
 - `backend/open_webui/utils/response.py`: no surviving lines (superseded by upstream's `merge_usage`, see "Status")
-- `src/lib/components/chat/Chat.svelte`: 115, 701, 759, 766-767, 782-786, 793-797, 823-824, 835, 853-854, 858-862
+- `src/lib/components/chat/Chat.svelte`: 115, 701, 766, 773-774, 789-793, 800-804, 830-831, 842, 860-861, 865-869
 - `src/lib/components/chat/MessageInput.svelte`: 87-91, 665, 667, 672-673, 683
 - `src/lib/utils/modelContextUsage.ts`: 4, 25, 69-82, 108-109, 136-142
 - `src/lib/utils/modelContextUsage.test.ts`: 7-9, 80, 108, 126-175
-- `scripts/test-model-context-usage.py`: 1-16, 18-73 (new; standalone `unittest`, standard library only; merge `c3bd1bd51`: 17, `usage_counter` added to the extracted names)
+- `scripts/test-model-context-usage.py`: 1-16, 18, 20-31, 33-34, 36-70, 75-77 (new; standalone `unittest`, standard library only; merge `c3bd1bd51`: 17, `usage_counter` added to the extracted names)
 
-2026-12-02 fixes (at `crystalvibe28/main @ f361a0ba9`, merged by `d2bef13eb`)
+2026-12-02 fixes (at `crystalvibe28/main @ f3d154c00`, merged by `d2bef13eb`)
 
 - `3bc0d45a4`: `src/lib/components/chat/MessageInput.svelte`: 641
-- `724d2640f`: `src/lib/components/chat/Chat.svelte`: 880, 1204, 1208
-- `24534d696`: `src/lib/components/chat/Chat.svelte`: 845-847
-- `8c9a4a59c`: `src/lib/components/chat/Chat.svelte`: 733-734, 803; `src/lib/utils/modelContextUsage.ts`: 18-19, 129; `src/lib/utils/modelContextUsage.test.ts`: 23-55
-- `b9593c9a8`: `backend/open_webui/utils/middleware.py`: 4150-4151
+- `724d2640f`: `src/lib/components/chat/Chat.svelte`: 887, 1211, 1215
+- `24534d696`: `src/lib/components/chat/Chat.svelte`: 852-854
+- `8c9a4a59c`: `src/lib/components/chat/Chat.svelte`: 733-734, 810; `src/lib/utils/modelContextUsage.ts`: 18-19, 129; `src/lib/utils/modelContextUsage.test.ts`: 23-55
+- `b9593c9a8`: `backend/open_webui/utils/middleware.py`: 4156-4157
 
-`0f7c0e58e` (at `crystalvibe28/main @ f361a0ba9`, merged by `24c6c0988`)
+`0f7c0e58e` (at `crystalvibe28/main @ f3d154c00`, merged by `24c6c0988`)
 
-- `src/lib/components/chat/Chat.svelte`: 779, 2225-2226, 2394-2400
+- `src/lib/components/chat/Chat.svelte`: 786, 2232-2233, 2401, 2403-2404
+
+`1f6fade5a` (at `crystalvibe28/main @ f3d154c00`, merged by `f3d154c00`)
+
+- `src/lib/components/chat/Chat.svelte`: 737-743, 2402, 5692, 5818
+
+`d022fd3f1` (at `crystalvibe28/main @ f3d154c00`, merged by `f3d154c00`)
+
+- `backend/open_webui/utils/middleware.py`: 4139-4144, 4204, 4769
+- `scripts/test-model-context-usage.py`: 19, 32, 35, 71-74
 
 **Merge notes**
 
@@ -396,7 +409,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
   - `middleware.py`, non-streaming: upstream added `has_upcoming_reply` (subagents) to the `chat:completion` event. The fork's `usage = normalize_usage(...)` and `if continuing:` block stay before upstream's `from open_webui.utils.subagents import has_upcoming_reply`; the event carries both `usage` and `has_upcoming_reply`.
   - Upstream dropped the `Context usage` key from every locale; the fork's four keys were re-inserted into the 63 locale files that carry them.
 - The frontend still adds `stream_options.include_usage` only when `capabilities.usage === true`. Since before `v0.12.3` upstream also adds it in `main.py` when `capabilities.usage` is truthy, so the frontend condition is now redundant but harmless.
-- The model-selection watcher (`modelContextUsageModelIds`) and the branch callback re-hydrate from history; they must not just clear the meter, or `loadChat`'s hydration is lost when the watcher flushes after it. A cancelled or failed reply is marked with `info.modelContextUsageDiscarded` instead of having its `usage` / `error` rolled back.
+- The model-selection watcher (`modelContextUsageModelIds`) and the branch callback re-hydrate from history; they must not just clear the meter, or `loadChat`'s hydration is lost when the watcher flushes after it. A cancelled or failed reply is marked with `info.modelContextUsageDiscarded` instead of having its `usage` / `error` rolled back. Code that writes back its own copy of a reply after `clearPendingModelContextUsage` must call `keepModelContextUsageDiscarded` first. Known and left alone (third review): `mergeChatMessages` (upstream, `refreshChat`) spreads a stored message over the local one, so a stored `info` object replaces a shared viewer's local flag; and a continuation that completes without new usage commits the previous usage.
 - After an upstream merge, run `npx vitest run src/lib/utils/modelContextUsage.test.ts` and `python scripts/test-model-context-usage.py`. The script extracts named functions from `response.py` and `middleware.py` with `ast`; when upstream adds a helper those functions call (as `usage_counter` in `v0.13.0`), add its name to the list.
 
 ---
@@ -422,7 +435,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `ac7a62d95` (2026-08-14) `chore(release): bump version to 0.11.0+crystalvibe28.1`
 - `f249ab0f4` (2026-08-14) `chore(release): bump version to 0.11.0+crystalvibe28.2`
 
-**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
+**Files and line ranges** (at `crystalvibe28/main @ f3d154c00`)
 
 - `package.json`: 3
 - `package-lock.json`: 3, 9
@@ -460,7 +473,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 - `036b4d6ba` (2026-08-29) `ci: rename Docker image build workflow`
 - `26b1cf33a` (2026-12-02) `ci: publish the image only from crystalvibe28/main`
 
-**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
+**Files and line ranges** (at `crystalvibe28/main @ f3d154c00`)
 
 `808e1b4d5`
 
@@ -517,7 +530,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 - `04846ab3b` (2026-09-21) `fix(chat): restore auto-scroll for streamed responses`
 
-**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
+**Files and line ranges** (at `crystalvibe28/main @ f3d154c00`)
 
 - `src/lib/components/chat/MessageInput.svelte`: 1054
 - `src/lib/components/chat/chatScroll.test.ts`: 1-22, 24-35, 55-74, 79-83 (new; merge `ec3b1c2c1`: 23, 36-54; merge `c3bd1bd51`: 75-78)
@@ -552,7 +565,7 @@ Every commit made in this fork must be reflected in this file. Do this as part o
 
 - `f82017e24` (2026-09-21) `fix(chat): keep analysis groups active during reasoning`
 
-**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
+**Files and line ranges** (at `crystalvibe28/main @ f3d154c00`)
 
 - `src/lib/components/chat/Messages/Markdown/ConsecutiveDetailsGroup.svelte`: no surviving lines (replaced by upstream's implementation)
 - `src/lib/components/chat/Messages/Markdown/ConsecutiveDetailsGroup.test.ts`: 1-63 (new)
@@ -705,7 +718,7 @@ Supporting changes:
 - `54865dc91` (2026-12-02) `fix: send machine instance actions from context_id`
 - `6341d3e8c` (2026-12-02) `chore: correct the channel notification skip comment`
 
-**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
+**Files and line ranges** (at `crystalvibe28/main @ f3d154c00`)
 
 `3656be046` — core
 
@@ -965,7 +978,7 @@ Second-review fixes (merged by `b14847014`)
   - A new input that takes user ids (like calendar `attendees`) needs its own `visibility.require_user` check; the grant filter only covers `access_grants`.
 - `model_response_handler` in `routers/channels.py` is upstream code with the fork's naming woven in (`author_label`, the `is_open_channel` switch, `visibility.filter_users`). If upstream rewrites how the thread history is built, re-apply all three, or a public-channel reply can name users its readers may not see. The chat completion it starts still runs as the caller, so a model system prompt that uses `{{USER_NAME}}` is outside this protection.
 - Routes that relay a body the fork does not own set `request.state.raw_response = True` (`094d1b7bf`); the middleware passes their bodies through. A new upstream proxy or file route returning `application/json` needs the same marker, or its JSON is rewritten. Anything such a route returns about users must be filtered by hand.
-- Known and left alone after the 2026-12-02 review (upstream behaviour or defence in depth, not regressions of this patch): the anchor text (`meta.anchor`) of a comment can quote a hidden user's mention; `GET /folders/{id}/shared/chats?user_ids=` accepts any id as a filter; search matches raw text, so searching a hidden user's name can still surface a message whose snippet shows `@Unknown`; an `events` emit to a list of `note:` rooms is not routed through `_privacy_recipients` (no caller does this); the middleware's per-request `UserVisibility.load` and per-channel `for_channel`, and the socket layer's `SESSION_POOL` scan per protected emit, are not cached.
+- Known and left alone after the 2026-12-02 review (upstream behaviour or defence in depth, not regressions of this patch): the anchor text (`meta.anchor`) of a comment can quote a hidden user's mention; `GET /folders/{id}/shared/chats?user_ids=` accepts any id as a filter; search matches raw text, so searching a hidden user's name can still surface a message whose snippet shows `@Unknown`; an `events` emit to a list of `note:` rooms is not routed through `_privacy_recipients` (no caller does this); the middleware's per-request `UserVisibility.load` and per-channel `for_channel`, and the socket layer's `SESSION_POOL` scan per protected emit, are not cached. The machine instance list returns `context_id` (`user:<id>`) unchanged for a hidden owner (third review): it is the handle a template writer needs for instance actions (`54865dc91`), it carries no name or email, and `/users/{id}/info` answers 404 for it. `context.user_id` in the same row is blanked by the sanitiser, so API clients other than `UserMachinesModal.svelte` must build the handle from `context_id`.
 - Known and left alone: the Overview graph labels user nodes with the viewer when the chat owner is hidden; workspace cards show "Deleted User" for a hidden author; `/api/usage` exposes the instance-wide active user count to every user unless `ENABLE_PUBLIC_ACTIVE_USERS_COUNT=false`; the channel typing event forwards client-supplied data.
 - `app.add_middleware(UserVisibilityMiddleware)` must stay registered before `CompressMiddleware`, so it sees uncompressed JSON.
 - Both `sio = socketio.AsyncServer(...)` constructors (Redis and non-Redis) must stay `PrivacyAsyncServer`. Since `v0.12.0` the Redis one picks its manager class through `WEBSOCKET_REDIS_ROOM_CHANNELS` (`AsyncRedisRoomChannelManager`). `PrivacyAsyncServer` with that manager has not been tested.
@@ -1027,7 +1040,7 @@ Second-review fixes (merged by `b14847014`)
 - `5b67b4292` (2026-09-26) `fix(pwa): revalidate app shell after deployment updates`
 - `af332def9` (2026-12-02) `fix(pwa): match immutable assets on directory boundaries`
 
-**Files and line ranges** (at `crystalvibe28/main @ f361a0ba9`)
+**Files and line ranges** (at `crystalvibe28/main @ f3d154c00`)
 
 - `backend/open_webui/utils/spa_static_files.py`: 1-14, 18-26 (new; merge `bbc932ab1`: 16-17, the `_app/immutable` branch)
 - `backend/tests/test_spa_static_files.py`: 1-26, 29-43, 46-61 (new; merge `bbc932ab1`: 44, the immutable assertion)
