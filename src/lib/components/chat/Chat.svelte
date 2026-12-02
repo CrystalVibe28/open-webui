@@ -776,6 +776,7 @@
 			!message.selectedModelId &&
 			!message.arena &&
 			!message.error &&
+			!message.info?.modelContextUsageDiscarded &&
 			baselineInputTokens
 		) {
 			const checkpoint = {
@@ -2221,6 +2222,8 @@
 							? history.messages[message.parentId].childrenIds
 							: [message.id]
 					);
+					// Also for a shared viewer, which has no pending entry for this reply.
+					message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
 					if (data?.output) {
 						message.output = data.output;
 					}
@@ -2388,7 +2391,13 @@
 					console.log('Unknown message type', data);
 				}
 
-				if (message) history.messages[event.message_id] = message;
+				if (message) {
+					// A rollback above flags the stored message, not this copy; keep the flag.
+					if (history.messages[event.message_id]?.info?.modelContextUsageDiscarded) {
+						message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
+					}
+					history.messages[event.message_id] = message;
+				}
 			}
 		} else {
 			// Non-active chat completion: queue stays in the global store.
