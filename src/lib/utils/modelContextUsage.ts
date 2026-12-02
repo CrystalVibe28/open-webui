@@ -127,6 +127,8 @@ export const findLatestModelContextUsage = (
 			message?.selectedModelId ||
 			message?.arena ||
 			message?.info?.modelContextUsageDiscarded ||
+			// The backend stores a cancelled reply's usage as incomplete; the flag above is lost on reload.
+			(message?.usage ?? message?.info?.usage)?.incomplete ||
 			message?.model !== modelId
 		) {
 			continue;

@@ -51,6 +51,20 @@ describe('model context usage', () => {
 				'a'
 			)
 		).toEqual({ modelId: 'a', inputTokens: 500 });
+		expect(
+			findLatestModelContextUsage(
+				[
+					{ role: 'assistant', model: 'a', done: true, usage: { input_tokens: 100 } },
+					{
+						role: 'assistant',
+						model: 'a',
+						done: true,
+						usage: { input_tokens: 900, incomplete: true }
+					}
+				],
+				'a'
+			)
+		).toEqual({ modelId: 'a', inputTokens: 100, outputTokens: 0 });
 	});
 
 	it('prefers the latest provider invocation alias over cumulative input tokens', () => {
