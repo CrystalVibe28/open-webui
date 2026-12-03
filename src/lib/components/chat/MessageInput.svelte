@@ -628,6 +628,38 @@
 
 	const statusContextUsage = writable<any>(null);
 	$: statusContextUsage.set(contextUsage ?? getLocalContextUsage(history, $settings?.system ?? ''));
+
+	const formatTokenCount = (value: number) => {
+		const unit = value >= 999_500 ? 1_000_000 : value >= 1_000 ? 1_000 : 1;
+		if (unit === 1) return String(value);
+		const scaled = value / unit;
+		return Number(scaled.toFixed(scaled >= 10 ? 0 : 1)) + (unit === 1_000 ? 'k' : 'm');
+	};
+
+	$: meterModel =
+		selectedModelIds.length === 1 && selectedModelIds[0]
+			? ($models ?? []).find((model) => model.id === selectedModelIds[0])
+			: undefined;
+	$: contextWindow =
+		meterModel?.owned_by !== 'router' ? (meterModel?.info?.meta?.context_window ?? 0) : 0;
+	$: usedTokens = typeof $statusContextUsage?.tokens === 'number' ? $statusContextUsage.tokens : 0;
+	$: usagePercent =
+		Number.isFinite(contextWindow) &&
+		contextWindow > 0 &&
+		Number.isFinite(usedTokens) &&
+		usedTokens > 0
+			? (usedTokens / contextWindow) * 100
+			: null;
+	$: meterLabel =
+		usagePercent === null
+			? ''
+			: `${$i18n.t('Context window')}: ${Math.round(usagePercent)}% · ${$i18n.t(
+					'{{tokens}} tokens',
+					{
+						tokens: `${formatTokenCount(usedTokens)} / ${formatTokenCount(contextWindow)}`
+					}
+				)}`;
+
 	const getCommand = () => {
 		const chatInput = document.getElementById(inputId);
 		let word = '';
@@ -3017,6 +3049,31 @@
 
 								<div class="self-end flex space-x-1 mr-1 min-w-0 gap-[0.03125rem]">
 									{#if $models !== null}
+										{#if usagePercent !== null}
+											<Tooltip content={meterLabel} className="flex shrink-0 items-center">
+												<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard focus opens the usage tooltip.) -->
+												<svg
+													role="img"
+													tabindex="0"
+													aria-label={meterLabel}
+													class="app-icon-muted size-4 -rotate-90 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-400 dark:focus-visible:outline-base-500"
+													viewBox="0 0 20 20"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="2"
+												>
+													<circle cx="10" cy="10" r="8" class="opacity-20" />
+													<circle
+														cx="10"
+														cy="10"
+														r="8"
+														stroke-linecap="round"
+														stroke-dasharray="50.27"
+														stroke-dashoffset={50.27 * (1 - Math.min(usagePercent, 100) / 100)}
+													/>
+												</svg>
+											</Tooltip>
+										{/if}
 										<div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]">
 											<ModelSelector
 												bind:this={modelSelector}
