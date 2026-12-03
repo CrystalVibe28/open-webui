@@ -234,6 +234,7 @@
 			voice_avatar: null as VoiceAvatarConfig | null,
 			subagents: undefined as { model_ids: string[] } | undefined,
 			description: '',
+			context_window: null as number | null,
 			i18n: {} as Record<string, Record<string, any>>,
 			suggestion_prompts: null,
 			tags: []
@@ -828,6 +829,7 @@
 
 			info = structuredClone(model);
 			info.meta.i18n = info.meta.i18n ?? {};
+			info.meta.context_window = info.meta.context_window || null;
 		}
 
 		await tick();
@@ -1462,6 +1464,28 @@
 											</div>
 										</div>
 									{/if}
+
+									<div
+										class="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]"
+									>
+										<label
+											for={`${formId}-context-window`}
+											class="text-xs font-normal text-base-600 dark:text-base-400"
+										>
+											<ModelSettingsLabel label={$i18n.t('Context window')} />
+										</label>
+										<input
+											id={`${formId}-context-window`}
+											type="number"
+											min="1"
+											step="1"
+											class="block w-full {($settings?.highContrastMode ?? false)
+												? 'min-h-6'
+												: ''} bg-transparent py-0.5 text-xs text-base-900 outline-hidden placeholder:text-base-300 dark:text-base-100 dark:placeholder:text-base-700"
+											placeholder={$i18n.t('Default')}
+											bind:value={info.meta.context_window}
+										/>
+									</div>
 
 									<div
 										class="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]"

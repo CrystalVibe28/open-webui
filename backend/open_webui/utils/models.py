@@ -116,6 +116,28 @@ async def publish_model_availability_events(request: Request, base_models: list[
         )
 
 
+def inherit_context_windows(models, base_model_lookup):
+    custom = {model['id']: model for model in models if (model.get('info') or {}).get('base_model_id')}
+    for model in custom.values():
+        current = model
+        seen = set()
+        while current and current['id'] not in seen:
+            seen.add(current['id'])
+            info = current.get('info') or {}
+            window = (info.get('meta') or {}).get('context_window')
+            if type(window) is int and window > 0:
+                if current is not model:
+                    own_info = model['info']
+                    model['info'] = {**own_info, 'meta': {**(own_info.get('meta') or {}), 'context_window': window}}
+                break
+            base_id = info.get('base_model_id')
+            if not base_id:
+                break
+            current = custom.get(base_id) or base_model_lookup.get(base_id)
+            if current is None:
+                current = base_model_lookup.get(base_id.split(':')[0])
+
+
 async def get_all_models(request, refresh: bool = False, user: UserModel = None):
     config = await Config.get_many(
         'models.base_models_cache',
@@ -301,6 +323,8 @@ async def get_all_models(request, refresh: bool = False, user: UserModel = None)
             model['filter_ids'] = filter_ids
 
             models.append(model)
+
+    inherit_context_windows(models, base_model_lookup)
 
     # Process action_ids to get the actions
     def get_action_items_from_module(function, module):
