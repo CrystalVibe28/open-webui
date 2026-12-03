@@ -1347,6 +1347,7 @@ export interface ModelConfig {
 }
 
 export interface ModelMeta {
+	context_window?: number | null;
 	voice_avatar?: import('$lib/utils/voice-avatar').VoiceAvatarConfig | null;
 	voice?: { voice?: string };
 	toolIds: never[];

@@ -153,6 +153,7 @@ class ModelMeta(BaseModel):
     profile_image_url: str | None = None
     background_image_url: str | None = None
     description: str | None = Field(default=None, description='User-facing description of the model.')
+    context_window: int | None = Field(default=None, ge=0)
     i18n: dict[str, Any] | None = None
     capabilities: dict | None = None
     knowledge: list[Any] | None = None
@@ -161,6 +162,11 @@ class ModelMeta(BaseModel):
     voice_avatar: ModelVoiceAvatar | None = None
 
     model_config = ConfigDict(extra='allow')
+
+    @field_validator('context_window')
+    @classmethod
+    def normalize_context_window(cls, v: int | None) -> int | None:
+        return v or None
 
     @field_validator('profile_image_url', 'background_image_url', mode='before')
     @classmethod
