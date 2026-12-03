@@ -202,8 +202,7 @@ export const searchUsers = async (
 	orderBy?: string,
 	direction?: string,
 	page = 1,
-	signal?: AbortSignal,
-	channelId?: string | null
+	signal?: AbortSignal
 ) => {
 	let error = null;
 	let res = null;
@@ -211,7 +210,6 @@ export const searchUsers = async (
 	const searchParams = new URLSearchParams();
 
 	searchParams.set('page', `${page}`);
-	if (channelId) searchParams.set('channel_id', channelId);
 
 	if (query) {
 		searchParams.set('query', query);
@@ -335,13 +333,10 @@ export const updateUserSettings = async (token: string, settings: object) => {
 	return res;
 };
 
-export const getUserInfoById = async (token: string, userId: string, channelId?: string | null) => {
+export const getUserInfoById = async (token: string, userId: string) => {
 	let error = null;
 
-	const params = new URLSearchParams();
-	if (channelId) params.set('channel_id', channelId);
-	const query = params.toString();
-	const res = await fetch(`${WEBUI_API_BASE_URL}/users/${userId}/info${query ? `?${query}` : ''}`, {
+	const res = await fetch(`${WEBUI_API_BASE_URL}/users/${userId}/info`, {
 		method: 'GET',
 		headers: {
 			'Content-Type': 'application/json',
@@ -526,13 +521,10 @@ export const getAndUpdateUserLocation = async (token: string) => {
 	}
 };
 
-export const getUserActiveStatusById = async (token: string, userId: string, channelId?: string | null) => {
+export const getUserActiveStatusById = async (token: string, userId: string) => {
 	let error = null;
 
-	const params = new URLSearchParams();
-	if (channelId) params.set('channel_id', channelId);
-	const query = params.toString();
-	const res = await fetch(`${WEBUI_API_BASE_URL}/users/${userId}/active${query ? `?${query}` : ''}`, {
+	const res = await fetch(`${WEBUI_API_BASE_URL}/users/${userId}/active`, {
 		method: 'GET',
 		headers: {
 			'Content-Type': 'application/json',

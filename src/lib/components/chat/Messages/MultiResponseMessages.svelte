@@ -44,7 +44,6 @@
 	export let editCodeBlock = true;
 
 	export let setInputText: Function = () => {};
-	export let onBranchChange: Function = () => {};
 	export let updateChat: Function;
 	export let editMessage: Function;
 	export let saveMessage: Function;
@@ -102,7 +101,6 @@
 
 		// Update the current message ID in history
 		history.currentId = getDeepestChildId(history, messageId);
-		onBranchChange();
 
 		// Await UI updates
 		await tick();
@@ -117,8 +115,8 @@
 
 		let messageId = groupedMessageIds[modelIdx].messageIds[groupedMessageIdsIdx[modelIdx]];
 		console.log(messageId);
+
 		history.currentId = getDeepestChildId(history, messageId);
-		onBranchChange();
 
 		await tick();
 		await updateChat();
@@ -133,8 +131,8 @@
 
 		let messageId = groupedMessageIds[modelIdx].messageIds[groupedMessageIdsIdx[modelIdx]];
 		console.log(messageId);
+
 		history.currentId = getDeepestChildId(history, messageId);
-		onBranchChange();
 
 		await tick();
 		await updateChat();
@@ -202,7 +200,6 @@
 	const onGroupClick = async (_messageId, modelIdx) => {
 		if (messageId != _messageId) {
 			history.currentId = getDeepestChildId(history, _messageId);
-			onBranchChange();
 			selectedModelIdx = modelIdx;
 
 			// await tick();

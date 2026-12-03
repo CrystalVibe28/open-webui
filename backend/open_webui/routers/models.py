@@ -1278,7 +1278,6 @@ async def update_model_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='model',
-        existing_grants=model.access_grants,
     )
 
     await AccessGrants.set_access_grants('model', form_data.id, form_data.access_grants, db=db)

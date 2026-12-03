@@ -2,12 +2,12 @@
 	import { getUserInfoById } from '$lib/apis/users';
 
 	const pendingUsers = new Map<string, ReturnType<typeof getUserInfoById>>();
-	function loadMentionUser(token: string, id: string, channelId: string | null = null) {
-		const key = `${token}:${channelId ?? ''}:${id}`;
+	function loadMentionUser(token: string, id: string) {
+		const key = `${token}:${id}`;
 		if (!pendingUsers.has(key)) {
 			pendingUsers.set(
 				key,
-				getUserInfoById(token, id, channelId).finally(() => pendingUsers.delete(key))
+				getUserInfoById(token, id).finally(() => pendingUsers.delete(key))
 			);
 		}
 		return pendingUsers.get(key)!;
@@ -19,7 +19,6 @@
 	import { LinkPreview } from 'bits-ui';
 
 	import { getContext } from 'svelte';
-	import { readable, type Readable } from 'svelte/store';
 	import { browser } from '$app/environment';
 
 	import { goto } from '$app/navigation';
@@ -31,7 +30,6 @@
 	const { models } = getChatContext();
 
 	const i18n = getContext<typeof import('$lib/i18n').default>('i18n');
-	const channelContext = getContext<Readable<string | null>>('channelId') ?? readable(null);
 	const appLayout = getContext<AppLayoutContext | undefined>('appLayout');
 
 	export let token: Tokens.Generic;
@@ -43,15 +41,14 @@
 	let id = '';
 	let openPreview = false;
 	let resolvedUser = null;
-	// `${channelId}:${userId}`: the same user can resolve differently inside and outside a channel.
-	let requestedUserKey: string | null = null;
+	let requestedUserId: string | null = null;
 	let userUnavailable = false;
 
 	$: if (token && $i18n && $models && $channels) {
-		init(resolvedUser, userUnavailable, $channelContext);
+		init(resolvedUser, userUnavailable);
 	}
 
-	const init = (user, unavailable, channelId: string | null) => {
+	const init = (user, unavailable) => {
 		const _id = token?.id;
 		triggerChar = token?.triggerChar ?? '@';
 
@@ -98,7 +95,7 @@
 				label =
 					user?.id === id
 						? user.name
-						: unavailable && requestedUserKey === `${channelId ?? ''}:${id}`
+						: unavailable && requestedUserId === id
 							? $i18n.t('Unknown')
 							: label;
 			} else if (idType === 'M') {
@@ -114,29 +111,28 @@
 		if (
 			browser &&
 			idType === 'U' &&
-			requestedUserKey !== `${channelId ?? ''}:${id}` &&
+			requestedUserId !== id &&
 			(!token?.label ||
 				token.label === _id ||
 				token.label === id ||
 				/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(token.label))
 		) {
-			requestedUserKey = `${channelId ?? ''}:${id}`;
+			requestedUserId = id;
 			resolvedUser = null;
 			userUnavailable = false;
-			resolveUser(id, channelId);
+			resolveUser(id);
 		}
 	};
 
-	async function resolveUser(userId: string, channelId: string | null) {
-		const key = `${channelId ?? ''}:${userId}`;
+	async function resolveUser(userId: string) {
 		try {
-			const user = await loadMentionUser(localStorage.token, userId, channelId);
-			if (requestedUserKey === key) {
+			const user = await loadMentionUser(localStorage.token, userId);
+			if (requestedUserId === userId) {
 				resolvedUser = user;
 				userUnavailable = !user;
 			}
 		} catch {
-			if (requestedUserKey === key) userUnavailable = true;
+			if (requestedUserId === userId) userUnavailable = true;
 		}
 	}
 </script>
@@ -189,12 +185,9 @@
 	{#if triggerChar === '@' && idType === 'U'}
 		<UserStatusLinkPreview
 			{id}
-			channelId={$channelContext}
 			{openPreview}
 			resolvedUser={resolvedUser?.id === id ? resolvedUser : null}
-			loadingUser={requestedUserKey === `${$channelContext ?? ''}:${id}` &&
-				!resolvedUser &&
-				!userUnavailable}
+			loadingUser={requestedUserId === id && !resolvedUser && !userUnavailable}
 		/>
 	{/if}
 </LinkPreview.Root>

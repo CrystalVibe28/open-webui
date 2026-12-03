@@ -6,7 +6,6 @@
 	import UserStatus from './UserStatus.svelte';
 
 	export let id: string | null = null;
-	export let channelId: string | null = null;
 	export let openPreview = false;
 	export let resolvedUser = null;
 	export let loadingUser = false;
@@ -19,29 +18,26 @@
 	let requestedUserId: string | null = null;
 
 	const loadUser = async (userId: string) => {
-		const requestKey = `${channelId ?? ''}:${userId}`;
-		requestedUserId = requestKey;
+		requestedUserId = userId;
 		user = null;
 
-		const loadedUser = await getUserInfoById(localStorage.token, userId, channelId).catch(
-			(error) => {
-				if (requestedUserId === requestKey) {
-					console.error('Error fetching user by ID:', error);
-				}
-
-				return null;
+		const loadedUser = await getUserInfoById(localStorage.token, userId).catch((error) => {
+			if (requestedUserId === userId) {
+				console.error('Error fetching user by ID:', error);
 			}
-		);
 
-		if (requestedUserId === requestKey) {
+			return null;
+		});
+
+		if (requestedUserId === userId) {
 			user = loadedUser;
 		}
 	};
 
 	$: if (resolvedUser?.id === id) {
 		user = resolvedUser;
-		requestedUserId = `${channelId ?? ''}:${id}`;
-	} else if (!loadingUser && openPreview && id && `${channelId ?? ''}:${id}` !== requestedUserId) {
+		requestedUserId = id;
+	} else if (!loadingUser && openPreview && id && id !== requestedUserId) {
 		loadUser(id);
 	} else if (!openPreview) {
 		requestedUserId = null;
@@ -56,7 +52,7 @@
 			{align}
 			{sideOffset}
 		>
-			<UserStatus {user} {channelId} />
+			<UserStatus {user} />
 		</LinkPreview.Content>
 	</LinkPreview.Portal>
 {/if}

@@ -112,7 +112,7 @@
 								<div class="flex shrink-0 relative">
 									{#each channelMembers.slice(0, 2) as u, index}
 										<img
-											src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image?channel_id=${encodeURIComponent(channel?.id ?? '')}`}
+											src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image`}
 											alt={u.name}
 											class=" size-5.5 rounded-full object-cover border border-base-0 dark:border-base-900 {index ===
 											1

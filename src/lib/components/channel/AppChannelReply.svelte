@@ -60,8 +60,8 @@
 	aria-busy={busy}
 >
 	{#if reply?.title}<h3 class="font-medium">{reply.title}</h3>{/if}
-	{#if reply?.content}<Markdown content={reply.content} {channelId} allowEmbeds={false} />{/if}
-	{#each reply.embeds ?? [] as embed}<AppEmbed {embed} {channelId} />{/each}
+	{#if reply?.content}<Markdown content={reply.content} allowEmbeds={false} />{/if}
+	{#each reply.embeds ?? [] as embed}<AppEmbed {embed} />{/each}
 	{#if reply?.type === 'error' && !reply?.content}<p role="alert">
 			The app could not complete this operation.
 		</p>{/if}

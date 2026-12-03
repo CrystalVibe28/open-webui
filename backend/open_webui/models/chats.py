@@ -131,9 +131,6 @@ def chat_search_snippet(chat: dict, search_text: str, max_length: int = 200) -> 
                 end = min(index + len(needle), len(content))
                 start = max(end - max_length, 0)
 
-            from open_webui.utils.user_visibility_payload import mention_safe_bounds
-
-            start, end = mention_safe_bounds(content, start, end)
             snippet = ' '.join(content[start:end].split())
             return f'{"..." if start else ""}{snippet}{"..." if end < len(content) else ""}'
 

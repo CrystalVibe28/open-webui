@@ -41,7 +41,6 @@
 
 	export let chatActionHandler: Function;
 	export let showMessage: Function = () => {};
-	export let onBranchChange: Function = () => {};
 	export let submitMessage: Function = () => {};
 	export let addMessages: Function = () => {};
 	export let onToolCallResolved: Function = () => {};
@@ -242,7 +241,6 @@
 		if (message.id !== messageId) {
 			history.currentId = getDeepestChildId(history, messageId);
 		}
-		onBranchChange();
 
 		await tick();
 
@@ -282,7 +280,6 @@
 				history.currentId = getDeepestChildId(history, messageId);
 			}
 		}
-		onBranchChange();
 
 		await tick();
 
@@ -331,7 +328,6 @@
 				history.currentId = getDeepestChildId(history, messageId);
 			}
 		}
-		onBranchChange();
 
 		await tick();
 
@@ -395,7 +391,6 @@
 
 				history.messages[userMessageId] = userMessage;
 				history.currentId = userMessageId;
-				onBranchChange();
 
 				await tick();
 				await sendMessage(history, userMessageId);
@@ -412,20 +407,8 @@
 				const message = history.messages[messageId];
 				const parentId = message.parentId;
 
-				const { usage: _usage, info, meta, ...messageWithoutUsage } = message;
-				const { model_context_usage: _modelContextUsage, ...metaWithoutContextUsage } = meta ?? {};
 				const responseMessage = {
-					...messageWithoutUsage,
-					...(info
-						? {
-								info: {
-									...info,
-									usage: undefined,
-									modelContextUsage: undefined
-								}
-							}
-						: {}),
-					...(meta ? { meta: metaWithoutContextUsage } : {}),
+					...message,
 					id: responseMessageId,
 					parentId: parentId,
 					childrenIds: [],
@@ -439,7 +422,6 @@
 
 				history.messages[responseMessageId] = responseMessage;
 				history.currentId = responseMessageId;
-				onBranchChange();
 
 				// Append messageId to childrenIds of parent message
 				if (parentId !== null) {
@@ -509,7 +491,6 @@
 		});
 
 		history.currentId = getDeepestChildId(history, parentMessageId);
-		onBranchChange();
 		history = history;
 
 		if (!$temporary) {
@@ -570,7 +551,6 @@
 									{user}
 									{setInputText}
 									{gotoMessage}
-									{onBranchChange}
 									{showPreviousMessage}
 									{showNextMessage}
 									{updateChat}

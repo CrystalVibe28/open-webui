@@ -42,7 +42,6 @@ from open_webui.utils.access_control import (
 from open_webui.utils.access_control.files import can_read_all_folder_files, get_accessible_folder_files
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.machines import machine_id_of
-from open_webui.utils.user_visibility import UserVisibility
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -652,7 +651,6 @@ async def update_folder_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='folder',
-        existing_grants=folder.access_grants,
         db=db,
     )
 
@@ -981,9 +979,6 @@ async def get_folder_users(
 ):
     await check_folder_read_access(request, id, user, db)
     counts = await Chats.get_participant_counts_by_folder_id(id, db=db)
-    # A bare {id, name} list is not a shape the response sanitizer recognises.
-    visibility = await UserVisibility.load(user, db=db)
-    counts = {user_id: count for user_id, count in counts.items() if visibility.can_see(user_id)}
     users = await Users.get_users_by_user_ids(list(counts), db=db) if counts else []
     names = {u.id: u.name for u in users}
     return sorted(

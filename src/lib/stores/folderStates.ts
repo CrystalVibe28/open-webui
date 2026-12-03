@@ -326,8 +326,7 @@ export function markFolderRead(id: string, userId: string | undefined) {
 	if (!userId) return;
 	for (const page of Object.values(entries[id]?.chatPages ?? {})) {
 		for (const chat of page.chats) {
-			// An empty user_id is a hidden owner, not a missing one (group-based user visibility).
-			if (chat.user_id == null || chat.user_id === userId)
+			if (!chat.user_id || chat.user_id === userId)
 				updateFolderChatLists({ id: chat.id, last_read_at: chat.updated_at });
 		}
 	}

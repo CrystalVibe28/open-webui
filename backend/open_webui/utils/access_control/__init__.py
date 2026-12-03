@@ -233,7 +233,7 @@ _SHARING_PERMISSION_KEYS = {
 }
 
 
-async def _filter_access_grants_by_policy(
+async def filter_allowed_access_grants(
     default_permissions: dict[str, Any],
     user_id: str,
     user_role: str,
@@ -288,85 +288,6 @@ async def _filter_access_grants_by_policy(
     ]
 
 
-def _grant_key(grant: dict) -> tuple:
-    return (grant['principal_type'], grant['principal_id'], grant['permission'])
-
-
-async def separate_hidden_access_grants(
-    user_id: str,
-    user_role: str,
-    access_grants: list | None,
-    existing_grants: list | None = None,
-    *,
-    db: AsyncSession | None = None,
-) -> tuple[list, list]:
-    """Check grant recipients against the caller's user visibility.
-
-    A non-admin may only name users and groups they can see; anything else is a 404.
-    Stored grants the caller cannot see never reach the client, so an update would drop
-    them: they are taken out of the caller's list here and returned separately, to be
-    re-added unchanged. Returns (the caller's grants, the hidden stored grants)."""
-    access_grants = normalize_access_grants(access_grants)
-    if user_role != 'user':
-        return access_grants, []
-
-    from open_webui.models.users import Users
-    from open_webui.utils.user_visibility import UserVisibility
-
-    viewer = await Users.get_user_by_id(user_id, db=db)
-    visibility = await UserVisibility.load(viewer, db=db)
-
-    def is_hidden(grant: dict) -> bool:
-        if grant['principal_type'] == 'user':
-            return grant['principal_id'] != '*' and not visibility.can_see(grant['principal_id'])
-        if grant['principal_type'] == 'group':
-            return grant['principal_id'] not in visibility.group_ids
-        return False
-
-    hidden_existing = {
-        _grant_key(grant): grant for grant in normalize_access_grants(existing_grants) if is_hidden(grant)
-    }
-
-    # Validate recipients before permission-based filtering. Dropping an invalid
-    # principal here could replace an existing ACL with a narrower or empty one.
-    for grant in access_grants:
-        if is_hidden(grant) and _grant_key(grant) not in hidden_existing:
-            if grant['principal_type'] == 'user':
-                visibility.require_user(grant['principal_id'])
-            else:
-                visibility.require_group(grant['principal_id'])
-
-    visible = [grant for grant in access_grants if _grant_key(grant) not in hidden_existing]
-    return visible, list(hidden_existing.values())
-
-
-async def filter_allowed_access_grants(
-    default_permissions: dict[str, Any],
-    user_id: str,
-    user_role: str,
-    access_grants: list | None,
-    resource_type: str,
-    *,
-    existing_grants: list | None = None,
-    db: AsyncSession | None = None,
-) -> list | None:
-    """Filter initial sharing by the resource policy when creating an item.
-
-    Recipients must be visible to a non-admin caller, and stored grants hidden from the
-    caller (``existing_grants``) are kept; see separate_hidden_access_grants."""
-    if access_grants is None:
-        return await _filter_access_grants_by_policy(
-            default_permissions, user_id, user_role, access_grants, resource_type, db=db
-        )
-    access_grants, hidden_grants = await separate_hidden_access_grants(
-        user_id, user_role, access_grants, existing_grants, db=db
-    )
-    allowed = await _filter_access_grants_by_policy(
-        default_permissions, user_id, user_role, access_grants, resource_type, db=db
-    )
-    return [*allowed, *hidden_grants]
-
-
 async def validate_access_grants(
     default_permissions: dict[str, Any],
     user_id: str,
@@ -374,23 +295,16 @@ async def validate_access_grants(
     access_grants: list,
     resource_type: str,
     *,
-    existing_grants: list | None = None,
     db: AsyncSession | None = None,
 ) -> list:
-    """Reject unauthorized sharing changes before replacing any stored grants.
-
-    Hidden stored grants (``existing_grants``) are kept as in filter_allowed_access_grants."""
-    grants, hidden_grants = await separate_hidden_access_grants(
-        user_id, user_role, access_grants, existing_grants, db=db
-    )
+    """Reject unauthorized sharing changes before replacing any stored grants."""
+    grants = normalize_access_grants(access_grants)
     if resource_type in ('machine', 'terminal') and any(grant['permission'] != 'read' for grant in grants):
         raise HTTPException(400, 'Template access grants must be read-only')
-    allowed = await _filter_access_grants_by_policy(
-        default_permissions, user_id, user_role, grants, resource_type, db=db
-    )
+    allowed = await filter_allowed_access_grants(default_permissions, user_id, user_role, grants, resource_type, db=db)
     if len(allowed) != len(grants):
         raise HTTPException(403, 'You do not have permission to share with the requested audience')
-    return [*allowed, *hidden_grants]
+    return allowed
 
 
 async def has_base_model_access(

@@ -60,8 +60,6 @@ from open_webui.utils.apps import (
 )
 from open_webui.utils.auth import get_admin_user, get_verified_user, get_verified_user_by_id
 from open_webui.utils.channels import extract_mentions, replace_mentions
-from open_webui.utils.user_visibility import UserVisibility, is_open_channel
-from open_webui.utils.user_visibility_payload import sanitize_user_payload
 from open_webui.utils.files import get_image_base64_from_file_id
 from open_webui.utils.models import (
     get_all_models,
@@ -150,48 +148,6 @@ async def get_channel_member_user_ids(
     return list(dict.fromkeys([*user_ids, channel.user_id]))
 
 
-async def require_channel_user_ids_visible(user, user_ids: list[str], group_ids: list[str], db):
-    """Reject channel invitations that would expose users outside the caller's visibility scope."""
-    visibility = await UserVisibility.load(user, db=db)
-    if visibility.user_ids is None:
-        return
-
-    for group_id in group_ids:
-        visibility.require_group(group_id)
-
-    if any(not visibility.can_see(user_id) for user_id in user_ids):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.USER_NOT_FOUND)
-
-    if group_ids:
-        # Inviting a group also adds the members of its child groups.
-        group_users = await Groups.get_group_user_ids_by_ids(group_ids, db=db, include_inherited=True)
-        if any(not visibility.can_see(user_id) for ids in group_users.values() for user_id in ids):
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.USER_NOT_FOUND)
-
-
-async def get_channel_visible_user_ids(channel: ChannelModel, user, db) -> Optional[list[str]]:
-    visibility = await UserVisibility.load(user, db=db)
-    if channel.type in ['group', 'dm']:
-        visibility = await visibility.for_channel(channel, db=db)
-        audience_ids = [m.user_id for m in await Channels.get_members_by_channel_id(channel.id, db=db)]
-    else:
-        visibility = await visibility.for_channel(channel, db=db)
-        audience_ids = await get_channel_member_user_ids(channel, db=db)
-    if visibility.user_ids is None:
-        return audience_ids
-    if audience_ids is None:
-        return list(visibility.user_ids)
-    return list(set(audience_ids) & visibility.user_ids)
-
-
-def require_visible_user_mentions(content: str, visibility: UserVisibility, previous: str | None = None) -> None:
-    # Mentions already in the edited message stay valid even if their user is no longer visible.
-    existing = {mention['id'] for mention in extract_mentions(previous or '') if mention['id_type'] == 'U'}
-    for mention in extract_mentions(content):
-        if mention['id_type'] == 'U' and mention['id'] not in existing and not visibility.can_see(mention['id']):
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.USER_NOT_FOUND)
-
-
 # Channels Enabled Dependency
 # Let every voice gathered here be heard,
 # and let there be room under this roof for everyone.
@@ -251,15 +207,13 @@ async def get_channels(
     )
 
     channel_list = []
-    visibility = await UserVisibility.load(user, db=db)
     for channel in channels:
         channel_member = channel_members.get(channel.id)
 
         user_ids = None
         users = None
         if channel.type == 'dm':
-            channel_visibility = await visibility.for_channel(channel, db=db)
-            users = channel_visibility.filter_users([
+            users = [
                 UserIdNameStatusResponse(
                     **{
                         **dm_user.model_dump(),
@@ -268,7 +222,7 @@ async def get_channels(
                 )
                 for dm_user in all_dm_users
                 if dm_user.id in dm_member_user_ids[channel.id]
-            ])
+            ]
             user_ids = [dm_user.id for dm_user in users]
 
         channel_list.append(
@@ -308,12 +262,8 @@ async def get_dm_channel_by_user_id(
     db: AsyncSession = Depends(get_async_session),
 ):
     await check_channels_access(request, user)
-    existing_channel = await Channels.get_dm_channel_by_user_ids([user.id, user_id], db=db)
-    # An existing DM between the two users is itself what makes the peer visible here, even
-    # after either side hid it (is_active=False); only a new DM needs the group-based check.
-    if not existing_channel:
-        await require_channel_user_ids_visible(user, [user_id], [], db)
     try:
+        existing_channel = await Channels.get_dm_channel_by_user_ids([user.id, user_id], db=db)
         if existing_channel:
             participant_ids = [
                 member.user_id for member in await Channels.get_members_by_channel_id(existing_channel.id, db=db)
@@ -368,9 +318,6 @@ async def create_new_channel(
     db: AsyncSession = Depends(get_async_session),
 ):
     await check_channels_access(request, user)
-
-    if form_data.type in ['group', 'dm']:
-        await require_channel_user_ids_visible(user, form_data.user_ids or [], form_data.group_ids or [], db)
 
     if form_data.type not in ['group', 'dm'] and user.role != 'admin':
         # Only admins can create standard channels (joined by default)
@@ -471,9 +418,7 @@ async def get_channel_by_id(
 
         member_user_ids = [member.user_id for member in await Channels.get_members_by_channel_id(channel.id, db=db)]
 
-        visibility = await UserVisibility.load(user, db=db)
-        visibility = await visibility.for_channel(channel, db=db)
-        users = visibility.filter_users([
+        users = [
             UserIdNameStatusResponse(
                 **{
                     **u.model_dump(),
@@ -481,7 +426,7 @@ async def get_channel_by_id(
                 }
             )
             for u in await Users.get_users_by_user_ids(member_user_ids, db=db)
-        ])
+        ]
         user_ids = [u.id for u in users]
 
         channel_member = await Channels.get_member_by_channel_and_user_id(channel.id, user.id, db=db)
@@ -514,15 +459,13 @@ async def get_channel_by_id(
             db=db,
         )
 
-        member_user_ids = await get_channel_visible_user_ids(channel, user, db)
-        if member_user_ids == []:
-            user_count = 0
-        else:
-            filter = {'roles': ['!pending']}
-            if member_user_ids is not None:
-                filter['user_ids'] = member_user_ids
-            user_result = await Users.get_users(filter=filter, limit=0, db=db)
-            user_count = user_result['total']
+        filter = {'roles': ['!pending']}
+        member_user_ids = await get_channel_member_user_ids(channel, db=db)
+        if member_user_ids is not None:
+            filter['user_ids'] = member_user_ids
+
+        user_result = await Users.get_users(filter=filter, limit=0, db=db)
+        user_count = user_result['total']
 
         channel_member = await Channels.get_member_by_channel_and_user_id(channel.id, user.id, db=db)
         unread_count = await Messages.get_unread_message_count(
@@ -615,9 +558,6 @@ async def get_channel_members_by_id(
     if channel.type == 'dm':
         user_ids = [member.user_id for member in await Channels.get_members_by_channel_id(channel.id, db=db)]
         fetched_users = await Users.get_users_by_user_ids(user_ids, db=db)
-        visibility = await UserVisibility.load(user, db=db)
-        visibility = await visibility.for_channel(channel, db=db)
-        fetched_users = visibility.filter_users(fetched_users)
         total = len(fetched_users)
 
         return {
@@ -632,15 +572,11 @@ async def get_channel_members_by_id(
 
         if channel.type == 'group':
             filter['channel_id'] = channel.id
-            filter['user_ids'] = await get_channel_visible_user_ids(channel, user, db)
         else:
             filter['roles'] = ['!pending']
-            member_user_ids = await get_channel_visible_user_ids(channel, user, db)
+            member_user_ids = await get_channel_member_user_ids(channel, db=db)
             if member_user_ids is not None:
                 filter['user_ids'] = member_user_ids
-
-        if filter.get('user_ids') == []:
-            return {'users': [], 'total': 0}
 
         result = await Users.get_users(
             filter=filter,
@@ -751,8 +687,6 @@ async def add_members_by_id(
 
     if channel.type == 'dm':
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
-
-    await require_channel_user_ids_visible(user, form_data.user_ids, form_data.group_ids, db)
 
     try:
         memberships = await Channels.add_members_to_channel(
@@ -887,7 +821,6 @@ async def update_channel_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='channel',
-        existing_grants=channel.access_grants,
         db=db,
     )
     previous_access_grants = channel.access_grants
@@ -1181,19 +1114,7 @@ async def send_notification(request, channel, message, active_user_ids, db=None)
         member = members.get(u.id)
         if member and member.is_channel_muted and u.id not in mentioned_user_ids:
             continue
-        if not member:
-            continue
-        # Both delivery paths below send the message to this recipient, so apply their visibility first.
-        try:
-            visibility = await UserVisibility.load(u, db=db)
-            visibility = await visibility.for_channel(channel, db=db)
-        except HTTPException:
-            # This recipient cannot read the channel (no Channels permission, left it); skip only them.
-            continue
-        if not visibility.can_see(message.user_id):
-            continue
-        content = sanitize_user_payload(message.content, visibility)
-        if u.id != message.user_id:
+        if member and u.id != message.user_id:
             from open_webui.utils.tether import notify
             from urllib.parse import quote
 
@@ -1202,12 +1123,12 @@ async def send_notification(request, channel, message, active_user_ids, db=None)
                     u.id,
                     f'channel:{channel.id}:{message.id}',
                     f'{channel.name} / Open WebUI',
-                    content,
+                    message.content,
                     '/channels/' + quote(channel.id, safe=''),
                 )
             except Exception:
                 log.exception('Tether channel notification failed')
-        if u.id not in active_user_ids:
+        if (u.id not in active_user_ids) and member:
             if enable_user_webhooks and u.settings:
                 await publish_event(
                     request,
@@ -1219,9 +1140,9 @@ async def send_notification(request, channel, message, active_user_ids, db=None)
                         'channel_id': channel.id,
                         'message_id': message.id,
                         'sender_id': message.user_id,
-                        'content': content,
-                        'message': f'#{channel.name} - {url}\n\n{content}',
-                        'content_preview': content[:300],
+                        'content': message.content,
+                        'message': f'#{channel.name} - {url}\n\n{message.content}',
+                        'content_preview': message.content[:300],
                         'title': channel.name,
                         'url': url,
                     },
@@ -1319,20 +1240,8 @@ async def model_response_handler(request, channel, message, user, db=None):
 
     MODELS = {model['id']: model for model in await get_filtered_models(await get_all_models(request, user=user), user)}
 
-    visibility = await UserVisibility.load(user, db=db)
-    visibility = await visibility.for_channel(channel, db=db)
-    # The reply to an open channel is read outside the caller's groups, so the model
-    # is only given the names every reader of it can see.
-    if is_open_channel(channel):
-        visibility = await UserVisibility.common(user.id, db=db)
-    aliases = {}
-
-    def author_label(user_id, author=None):
-        return author.name if author else aliases.setdefault(user_id, f'User {len(aliases) + 1}')
-
-    sanitized_content = sanitize_user_payload(message.content, visibility)
-    mentions = extract_mentions(sanitized_content)
-    message_content = replace_mentions(sanitized_content)
+    mentions = extract_mentions(message.content)
+    message_content = replace_mentions(message.content)
 
     model_mentions = {}
 
@@ -1399,10 +1308,7 @@ async def model_response_handler(request, channel, message, user, db=None):
 
                 # Batch fetch all users in a single query (fixes N+1 problem)
                 user_ids = list({message.user_id for message in thread_messages})
-                message_users = {
-                    user.id: user
-                    for user in visibility.filter_users(await Users.get_users_by_user_ids(user_ids, db=db))
-                }
+                message_users = {user.id: user for user in await Users.get_users_by_user_ids(user_ids, db=db)}
 
                 for thread_message in thread_messages:
                     message_user = message_users.get(thread_message.user_id)
@@ -1413,10 +1319,9 @@ async def model_response_handler(request, channel, message, user, db=None):
                         message_model = MODELS.get(message_model_id, None)
                         username = message_model.get('name', message_model_id) if message_model else message_model_id
                     else:
-                        username = author_label(thread_message.user_id, message_user)
+                        username = message_user.name if message_user else 'Unknown'
 
-                    thread_content = sanitize_user_payload(thread_message.content, visibility)
-                    thread_history.append(f'{username}: {replace_mentions(thread_content)}')
+                    thread_history.append(f'{username}: {replace_mentions(thread_message.content)}')
 
                     thread_message_files = (thread_message.data or {}).get('files', [])
                     for file in thread_message_files:
@@ -1440,7 +1345,7 @@ async def model_response_handler(request, channel, message, user, db=None):
                     ),
                 }
 
-                content = f'{author_label(user.id, user if visibility.can_see(user.id) else None)}: {message_content}'
+                content = f'{user.name if user else "User"}: {message_content}'
                 if images:
                     content = [
                         {
@@ -1504,10 +1409,6 @@ async def new_message_handler(request: Request, id: str, form_data: MessageForm,
             db=db,
         ):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
-
-    visibility = await UserVisibility.load(user, db=db)
-    visibility = await visibility.for_channel(channel, db=db)
-    require_visible_user_mentions(form_data.content, visibility)
 
     # Thread parent / reply target must belong to this channel (no cross-channel binding).
     for ref_id in (form_data.parent_id, form_data.reply_to_id):
@@ -1873,10 +1774,6 @@ async def update_message_by_id(
         # Write access is not authorship — block cross-member edits.
         if user.role != 'admin' and message.user_id != user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.DEFAULT())
-
-    visibility = await UserVisibility.load(user, db=db)
-    visibility = await visibility.for_channel(channel, db=db)
-    require_visible_user_mentions(form_data.content, visibility, previous=message.content)
 
     form_data.meta = None
     try:

@@ -54,8 +54,6 @@ from open_webui.utils.access_control import filter_allowed_access_grants, has_pe
 from open_webui.utils.access_control.files import has_access_to_file
 from open_webui.utils.auth import get_admin_user, get_verified_user, get_verified_user_by_id
 from open_webui.utils.json_codec import JSONCodec
-from open_webui.utils.user_visibility import UserVisibility
-from open_webui.utils.user_visibility_payload import sanitize_user_payload
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -1275,7 +1273,6 @@ async def update_knowledge_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='knowledge',
-        existing_grants=knowledge.access_grants,
     )
 
     knowledge.access_grants = await AccessGrants.set_access_grants('knowledge', id, form_data.access_grants, db=db)
@@ -1342,12 +1339,9 @@ async def get_pending_knowledge_files(
 
     async def event_stream(knowledge_id: str):
         MAX_POLL_DURATION = 3600  # 1 hour max
-        # The route checked access before the first poll; upstream's block below re-checks after each sleep.
-        viewer = user
         for _ in range(MAX_POLL_DURATION // 3):
-            visibility = await UserVisibility.load(viewer)
             pending = await Files.get_pending_files_for_knowledge(knowledge_id)
-            data = sanitize_user_payload([f.model_dump() for f in pending], visibility)
+            data = [f.model_dump() for f in pending]
             yield f'data: {JSONCodec.dumps(data)}\n\n'
             if len(pending) == 0:
                 break
@@ -1368,7 +1362,6 @@ async def get_pending_knowledge_files(
                 )
             ):
                 break
-            viewer = refreshed_user
 
     return StreamingResponse(
         event_stream(id),

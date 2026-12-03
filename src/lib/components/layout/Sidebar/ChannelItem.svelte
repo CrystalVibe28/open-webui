@@ -4,6 +4,7 @@
 	const i18n = getContext('i18n');
 
 	import { channels, mobile, showSidebar, user } from '$lib/stores';
+	import { getUserActiveStatusById } from '$lib/apis/users';
 	import { updateChannelById, updateChannelMemberActiveStatusById } from '$lib/apis/channels';
 	import { WEBUI_API_BASE_URL } from '$lib/constants';
 
@@ -91,9 +92,9 @@
 			<div class="flex ml-[0.0625rem] mr-0.5 relative">
 				{#each channelMembers.slice(0, 2) as u, index}
 					<div class={index === 1 ? '-ml-2.5' : ''}>
-						<ProfilePreview user={u} channelId={channel.id}>
+						<ProfilePreview user={u}>
 							<img
-								src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image?channel_id=${encodeURIComponent(channel.id)}`}
+								src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image`}
 								alt={u.name}
 								class="size-5.5 rounded-full border-2 border-base-0 dark:border-base-900"
 							/>

@@ -253,7 +253,7 @@
 						};
 					}
 
-					if (event.user && typingUsers.find((user) => user.id === event.user.id)) {
+					if (typingUsers.find((user) => user.id === event.user.id)) {
 						typingUsers = typingUsers.filter((user) => user.id !== event.user.id);
 					}
 
@@ -296,7 +296,7 @@
 					messages[idx] = { ...messages[idx], ...data };
 				}
 			} else if (type === 'typing' && event.message_id === null) {
-				if (!event.user || event.user.id === $user?.id) {
+				if (event.user.id === $user?.id) {
 					return;
 				}
 

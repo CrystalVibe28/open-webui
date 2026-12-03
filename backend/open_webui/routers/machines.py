@@ -581,7 +581,6 @@ async def proxy_machine(
 
 
 async def _proxy_machine(server_id, path, request, user, *, context, browser_auth=None):
-    request.state.raw_response = True  # the machine's JSON is not ours to sanitise
     if not ENABLE_TOOL_SERVERS:
         return JSONResponse({'error': 'Tool servers are disabled'}, status_code=403)
 

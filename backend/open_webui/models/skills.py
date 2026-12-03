@@ -13,7 +13,7 @@ from open_webui.models.users import User, UserModel, UserResponse, Users
 from open_webui.utils.misc import json_text_variants
 from open_webui.utils.skill_files import SkillFile, SkillFileOperation, apply_operations, validate_files
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import JSON, BigInteger, Boolean, Column, String, Text, and_, cast, delete, func, or_, select, update
+from sqlalchemy import JSON, BigInteger, Boolean, Column, String, Text, cast, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 log = logging.getLogger(__name__)
@@ -293,22 +293,13 @@ class SkillsTable:
                 if filter:
                     query_key = filter.get('query')
                     if query_key:
-                        from open_webui.utils.user_visibility import UserVisibility
-
-                        viewer = await Users.get_user_by_id(user_id, db=db)
-                        visibility = await UserVisibility.load(viewer, db=db)
-                        owner_match = or_(
-                            User.name.ilike(f'%{query_key}%'),
-                            User.email.ilike(f'%{query_key}%'),
-                        )
-                        if viewer.role == 'user' and visibility.user_ids is not None:
-                            owner_match = and_(User.id.in_(visibility.user_ids), owner_match)
                         stmt = stmt.filter(
                             or_(
                                 Skill.name.ilike(f'%{query_key}%'),
                                 Skill.description.ilike(f'%{query_key}%'),
                                 Skill.id.ilike(f'%{query_key}%'),
-                                owner_match,
+                                User.name.ilike(f'%{query_key}%'),
+                                User.email.ilike(f'%{query_key}%'),
                                 *(
                                     cast(Skill.meta, String).icontains(variant, autoescape=True)
                                     for variant in json_text_variants(query_key)

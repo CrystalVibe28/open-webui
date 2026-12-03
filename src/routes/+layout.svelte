@@ -711,7 +711,7 @@
 				) {
 					return;
 				}
-				const title = `${data?.user?.name ?? $i18n.t('Unknown User')}${event?.channel?.type !== 'dm' ? ` (#${event?.channel?.name})` : ''}`;
+				const title = `${data?.user?.name}${event?.channel?.type !== 'dm' ? ` (#${event?.channel?.name})` : ''}`;
 				const content = data?.content?.replace(
 					/<([@#])([^|>\s]+)(?:\|([^>]*))?>/g,
 					(_, trigger, id, label) => trigger + (label || id)
@@ -726,9 +726,7 @@
 							`${title} / Open WebUI`,
 							{
 								body: content,
-								icon: data?.user?.id
-									? `${WEBUI_API_BASE_URL}/users/${data.user.id}/profile/image?channel_id=${encodeURIComponent(event.channel_id)}`
-									: '/user.png'
+								icon: `${WEBUI_API_BASE_URL}/users/${data?.user?.id}/profile/image`
 							},
 							`/channels/${event.channel_id}${data?.parent_id ? `?thread=${data.parent_id}` : ''}`
 						);

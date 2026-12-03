@@ -18,7 +18,7 @@ from open_webui.utils.chat_variables import is_nested_too_deep
 from open_webui.utils.misc import json_text_variants
 from open_webui.utils.validate import validate_image_url
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationInfo, field_validator, model_validator
-from sqlalchemy import BigInteger, Boolean, Column, String, Text, and_, cast, delete, func, or_, select, update
+from sqlalchemy import BigInteger, Boolean, Column, String, Text, cast, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 log = logging.getLogger(__name__)
@@ -153,7 +153,6 @@ class ModelMeta(BaseModel):
     profile_image_url: str | None = None
     background_image_url: str | None = None
     description: str | None = Field(default=None, description='User-facing description of the model.')
-    context_window: int | None = Field(default=None, ge=0, strict=True)
     i18n: dict[str, Any] | None = None
     capabilities: dict | None = None
     knowledge: list[Any] | None = None
@@ -162,20 +161,6 @@ class ModelMeta(BaseModel):
     voice_avatar: ModelVoiceAvatar | None = None
 
     model_config = ConfigDict(extra='allow')
-
-    @field_validator('context_window', mode='after')
-    @classmethod
-    def coerce_zero_context_window(cls, v: int | None) -> int | None:
-        """Treat context_window=0 as unset (None).
-
-        Exported model configs from Open WebUI or LiteLLM may contain
-        ``context_window: 0`` which semantically means "not configured".
-        Rather than rejecting the import with a validation error we
-        normalise it to ``None``.
-        """
-        if v is not None and v == 0:
-            return None
-        return v
 
     @field_validator('profile_image_url', 'background_image_url', mode='before')
     @classmethod
@@ -530,22 +515,13 @@ class ModelsTable:
             if filter:
                 query_key = filter.get('query')
                 if query_key:
-                    from open_webui.utils.user_visibility import UserVisibility
-
-                    viewer = await Users.get_user_by_id(user_id, db=db)
-                    visibility = await UserVisibility.load(viewer, db=db)
-                    owner_match = or_(
-                        User.name.ilike(f'%{query_key}%'),
-                        User.email.ilike(f'%{query_key}%'),
-                        User.username.ilike(f'%{query_key}%'),
-                    )
-                    if viewer.role == 'user' and visibility.user_ids is not None:
-                        owner_match = and_(User.id.in_(visibility.user_ids), owner_match)
                     stmt = stmt.filter(
                         or_(
                             Model.name.ilike(f'%{query_key}%'),
                             Model.base_model_id.ilike(f'%{query_key}%'),
-                            owner_match,
+                            User.name.ilike(f'%{query_key}%'),
+                            User.email.ilike(f'%{query_key}%'),
+                            User.username.ilike(f'%{query_key}%'),
                         )
                     )
 

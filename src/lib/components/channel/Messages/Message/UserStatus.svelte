@@ -32,7 +32,6 @@
 		bio?: string | null;
 		groups?: { name: string }[] | null;
 	} | null = null;
-	export let channelId: string | null = null;
 
 	let now = new Date();
 	let localTime = '';
@@ -91,7 +90,7 @@
 		<div class="px-3 pt-3 pb-2">
 			<div class="flex items-center gap-2">
 				<img
-					src={`${WEBUI_API_BASE_URL}/users/${user.id}/profile/image${channelId ? `?channel_id=${encodeURIComponent(channelId)}` : ''}`}
+					src={`${WEBUI_API_BASE_URL}/users/${user.id}/profile/image`}
 					class="size-7 shrink-0 rounded-full object-cover"
 					alt=""
 				/>

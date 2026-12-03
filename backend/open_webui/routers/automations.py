@@ -614,7 +614,6 @@ async def update_automation_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='automation',
-        existing_grants=await AccessGrants.get_grants_by_resource('automation', id, db=db),
         db=db,
     )
     await AccessGrants.set_access_grants('automation', id, access_grants, db=db)

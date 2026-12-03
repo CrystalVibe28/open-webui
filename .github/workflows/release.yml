@@ -1,4 +1,3 @@
-# Disabled: only the container image workflow is active.
 # ─────────────────────────────────────────────────────────────────────────────
 # Release — Create GitHub release from CHANGELOG, trigger Docker builds
 # Runs on pushes to main when package.json version changes
@@ -82,6 +81,6 @@ jobs:
             github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              workflow_id: 'docker-image-build.yaml',
+              workflow_id: 'docker.yaml',
               ref: 'v${{ steps.pkg.outputs.version }}',
             })

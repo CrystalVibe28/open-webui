@@ -234,7 +234,6 @@
 			voice_avatar: null as VoiceAvatarConfig | null,
 			subagents: undefined as { model_ids: string[] } | undefined,
 			description: '',
-			context_window: null as number | null | undefined,
 			i18n: {} as Record<string, Record<string, any>>,
 			suggestion_prompts: null,
 			tags: []
@@ -1463,30 +1462,6 @@
 											</div>
 										</div>
 									{/if}
-
-									<div
-										class="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]"
-									>
-										<label
-											for="workspace-model-context-window"
-											class="text-xs font-normal text-base-600 dark:text-base-400"
-										>
-											<ModelSettingsLabel label={$i18n.t('Context Window')} />
-										</label>
-										<div class="min-w-0">
-											<input
-												id="workspace-model-context-window"
-												type="number"
-												min="1"
-												step="1"
-												inputmode="numeric"
-												autocomplete="off"
-												placeholder={$i18n.t('Default')}
-												bind:value={info.meta.context_window}
-												class="block w-full bg-transparent py-1 text-xs font-normal text-base-900 outline-hidden placeholder:text-base-300 dark:text-base-100 dark:placeholder:text-base-700"
-											/>
-										</div>
-									</div>
 
 									<div
 										class="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] items-start gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]"

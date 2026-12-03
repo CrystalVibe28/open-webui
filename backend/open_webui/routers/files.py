@@ -843,12 +843,10 @@ async def update_file_data_content_by_id(
 @router.get('/{id}/content')
 async def get_file_content_by_id(
     id: str,
-    request: Request,
     user=Depends(get_verified_user),
     attachment: bool = Query(False),
     db: AsyncSession = Depends(get_async_session),
 ):
-    request.state.raw_response = True  # stored file bytes are not ours to sanitise
     file = await Files.get_file_by_id(id, db=db)
 
     if not file:
@@ -909,9 +907,8 @@ async def get_file_content_by_id(
 
 @router.get('/{id}/content/html')
 async def get_html_file_content_by_id(
-    id: str, request: Request, user=Depends(get_verified_user), db: AsyncSession = Depends(get_async_session)
+    id: str, user=Depends(get_verified_user), db: AsyncSession = Depends(get_async_session)
 ):
-    request.state.raw_response = True  # stored file bytes are not ours to sanitise
     file = await Files.get_file_by_id(id, db=db)
 
     if not file:
@@ -959,9 +956,8 @@ async def get_html_file_content_by_id(
 
 @router.get('/{id}/content/{file_name}')
 async def get_file_content_by_id(
-    id: str, request: Request, user=Depends(get_verified_user), db: AsyncSession = Depends(get_async_session)
+    id: str, user=Depends(get_verified_user), db: AsyncSession = Depends(get_async_session)
 ):
-    request.state.raw_response = True  # stored file bytes are not ours to sanitise
     file = await Files.get_file_by_id(id, db=db)
 
     if not file:

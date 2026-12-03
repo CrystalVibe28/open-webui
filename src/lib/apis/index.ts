@@ -1351,7 +1351,6 @@ export interface ModelMeta {
 	voice?: { voice?: string };
 	toolIds: never[];
 	description?: string;
-	context_window?: number | null;
 	i18n?: Record<string, Record<string, any>>;
 	hidden?: boolean;
 	capabilities?: object;

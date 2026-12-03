@@ -60,8 +60,6 @@ from open_webui.utils.auth import get_verified_user_by_token
 from open_webui.utils.chat_id import is_saved_chat_id, is_temporary_chat_id
 from open_webui.utils.json_codec import SOCKETIO_JSON, JSONCodec, dumps_bytes
 from open_webui.utils.misc import get_output_text
-from open_webui.utils.user_visibility import UserVisibility
-from open_webui.utils.user_visibility_payload import sanitize_user_payload
 from open_webui.utils.redis import (
     build_sentinel_kwargs,
     build_sentinel_url,
@@ -103,276 +101,6 @@ class JSONOnlyPacket(Packet):
         return super().reconstruct_binary(data, [list(attachment) for attachment in attachments])
 
 
-SHARED_CHAT_POLICY_TTL = 5
-SHARED_CHAT_POLICIES: dict[str, tuple[float, Any]] = {}
-
-
-class PrivacyAsyncServer(socketio.AsyncServer):
-    """Sanitize identity-bearing realtime payloads for each current recipient."""
-
-    async def emit(
-        self,
-        event,
-        data=None,
-        to=None,
-        room=None,
-        skip_sid=None,
-        namespace=None,
-        callback=None,
-        ignore_queue=False,
-        **kwargs,
-    ):
-        # This exact invalidation signal contains no identities. New members
-        # receive it in their user room before joining the new channel room.
-        # Shared chat events name the acting user, and presence lists every viewer;
-        # every other `events` payload goes to its owner.
-        if (
-            event == 'events'
-            and isinstance(data, dict)
-            and data.get('shared') is True
-            and (
-                data.get('user_id')
-                or data.get('user')
-                or (isinstance(data.get('data'), dict) and data['data'].get('type') == 'chat:presence')
-            )
-        ):
-            if isinstance(to, (list, tuple, set)) or isinstance(room, (list, tuple, set)):
-                return
-            return await self._emit_shared_chat(
-                data, to or room, skip_sid, namespace=namespace, callback=callback, ignore_queue=ignore_queue, **kwargs
-            )
-
-        channel_created = event == 'events:channel' and data == {'data': {'type': 'channel:created'}}
-        # Note rooms receive note:presence, which lists every viewer, and note:updated,
-        # which carries the note's owner and grants.
-        note_room = event == 'events' and isinstance(to or room, str) and (to or room).startswith('note:')
-        if channel_created or (event not in {'events:channel', 'events:note'} and not note_room and not (
-            isinstance(event, str) and event.startswith('ydoc:')
-        )):
-            return await super().emit(
-                event, data, to=to, room=room, skip_sid=skip_sid, namespace=namespace,
-                callback=callback, ignore_queue=ignore_queue, **kwargs
-            )
-
-        if isinstance(to, (list, tuple, set)) or isinstance(room, (list, tuple, set)):
-            return
-        target = to or room
-        if target is None and event == 'events:channel' and isinstance(data, dict) and data.get('channel_id'):
-            target = f"channel:{data['channel_id']}"
-        elif target is None and event == 'events:note' and isinstance(data, dict) and data.get('id'):
-            target = f"note:{data['id']}"
-        recipients = await self._privacy_recipients(event, data, str(target) if target else None)
-        # Yjs state/update bytes and note page content are document content, not identities:
-        # never walk them, and never rewrite mentions inside them.
-        opaque = {}
-        if isinstance(event, str) and event.startswith('ydoc:') and isinstance(data, dict):
-            opaque = {key: data[key] for key in ('state', 'update', 'content') if key in data}
-        payload = {key: value for key, value in data.items() if key not in opaque} if opaque else data
-        sent_sessions = set()
-        for sid, user, visibility in recipients:
-            skipped = skip_sid if isinstance(skip_sid, (list, tuple, set)) else [skip_sid]
-            if sid in skipped or sid in sent_sessions:
-                continue
-            sent_sessions.add(sid)
-
-            # Yjs document updates carry opaque content bytes. Keep the update intact;
-            # only sanitize its structured actor fields. Awareness carries presence data,
-            # so hide the complete update when its author is outside the viewer's scope.
-            if event == 'ydoc:awareness:update':
-                actor_id = data.get('user_id') if isinstance(data, dict) else None
-                if actor_id and not visibility.can_see(actor_id):
-                    continue
-
-            clean = sanitize_user_payload(payload, visibility)
-            clean = self._sanitize_session_ids(clean, visibility)
-            if opaque:
-                clean = {**clean, **opaque}
-            if note_room:
-                clean = self._keep_note_page(data, clean)
-            if event == 'ydoc:document:state' and isinstance(clean, dict) and isinstance(clean.get('sessions'), list):
-                clean['sessions'] = [sid for sid in clean['sessions'] if self._session_is_visible(sid, visibility)]
-            await super().emit(
-                event,
-                clean,
-                to=sid,
-                skip_sid=skip_sid,
-                namespace=namespace,
-                callback=callback,
-                ignore_queue=ignore_queue,
-                **kwargs,
-            )
-
-    @staticmethod
-    def _keep_note_page(data, clean):
-        """A saved page is note content: rewriting its mentions would corrupt the editor's copy."""
-        page = ((data.get('data') or {}).get('data') or {}).get('page') if isinstance(data, dict) else None
-        if page is None or not isinstance(clean, dict):
-            return clean
-        event = dict(clean['data'])
-        event['data'] = {**event['data'], 'page': page}
-        return {**clean, 'data': event}
-
-    @staticmethod
-    def _session_is_visible(session_id, visibility):
-        session = SESSION_POOL.get(session_id)
-        return bool(session and visibility.can_see(session.get('id', '')))
-
-    @classmethod
-    def _sanitize_session_ids(cls, data, visibility):
-        if visibility.user_ids is None:
-            return data
-
-        def clean(value):
-            if isinstance(value, list):
-                return [item for raw in value if (item := clean(raw)) is not None]
-            if not isinstance(value, dict):
-                return value
-            result = {}
-            for key, item in value.items():
-                if key in {'socket_id', 'session_id', 'sid'}:
-                    result[key] = item if cls._session_is_visible(item, visibility) else None
-                elif key in {'sessions', 'session_ids'} and isinstance(item, list):
-                    result[key] = [sid for sid in item if cls._session_is_visible(sid, visibility)]
-                else:
-                    result[key] = clean(item)
-            return result
-
-        return clean(data)
-
-    async def _privacy_session_ids(self, event, data, target):
-        if target is None:
-            return []
-        if event.startswith('ydoc:'):
-            document_id = data.get('document_id') if isinstance(data, dict) else None
-            if document_id:
-                document_id = normalize_document_id(document_id)
-            elif target.startswith('doc_'):
-                document_id = normalize_document_id(target.removeprefix('doc_'))
-            else:
-                return []
-            session_ids = await YDOC_MANAGER.get_users(document_id)
-            return [sid for sid in session_ids if target.startswith('doc_') or target == sid]
-
-        resource_type = 'channel' if event == 'events:channel' else 'note'
-        field = 'channel_ids' if resource_type == 'channel' else 'note_ids'
-        data_id = data.get('channel_id' if resource_type == 'channel' else 'id') if isinstance(data, dict) else None
-        prefix = f'{resource_type}:'
-        resource_id = data_id or (target.removeprefix(prefix) if target.startswith(prefix) else None)
-        if not resource_id:
-            return []
-        resource_room = f'{prefix}{resource_id}'
-        if resource_type == 'channel' and target.startswith('user:'):
-            # Personal channel state (channel:mute) goes to that user's own sessions.
-            return get_session_ids_by_user_ids([target.removeprefix('user:')])
-        is_sid_target = target in SESSION_POOL
-        if target != resource_room and not is_sid_target:
-            return []
-
-        session_ids = set(get_room_sid_map(self.manager, '/', resource_room) or ())
-        session_ids.update(
-            sid for sid, entry in SESSION_POOL.items()
-            if entry and resource_id in entry.get(field, [])
-        )
-        if is_sid_target:
-            session_ids.intersection_update({target})
-        return list(session_ids)
-
-    async def _privacy_policy(self, entry, channel, note):
-        try:
-            user = await Users.get_user_by_id(entry['id'])
-            if not user or user.role not in {'user', 'admin'}:
-                return None
-            visibility = await UserVisibility.load(user)
-            if channel:
-                visibility = await visibility.for_channel(channel)
-            if note and user.role != 'admin' and not await has_note_access(user.id, note, 'read'):
-                return None
-        except Exception:
-            return None
-        return user, visibility
-
-    async def _privacy_recipients(self, event, data, target):
-        """Resolve target-room sessions and refresh their role/group policy."""
-        session_ids = await self._privacy_session_ids(event, data, target)
-        channel = None
-        channel_id = data.get('channel_id') if isinstance(data, dict) else None
-        if not channel_id and event == 'events:channel' and target and target.startswith('channel:'):
-            channel_id = target.removeprefix('channel:')
-        note_id = None
-        document_id = data.get('document_id') if isinstance(data, dict) else None
-        if event == 'events:channel' and channel_id:
-            channel = await Channels.get_channel_by_id(channel_id)
-            if not channel:
-                return []
-        elif event in {'events:note', 'events'}:
-            note_id = (data.get('id') if isinstance(data, dict) else None) or target.removeprefix('note:')
-        elif event.startswith('ydoc:') and document_id:
-            normalized = normalize_document_id(document_id)
-            if normalized.startswith('note:'):
-                # Note documents are `note:<id>:page:<page_id>:<generation>`.
-                note_id = normalized.split(':')[1]
-        note = await Notes.get_note_by_id(note_id) if note_id else None
-        if note_id and not note:
-            return []
-
-        recipients = []
-        checked = {}
-        for sid in session_ids:
-            entry = SESSION_POOL.get(sid)
-            if not entry or not entry.get('id'):
-                continue
-            user_id = entry['id']
-            if user_id not in checked:
-                checked[user_id] = await self._privacy_policy(entry, channel, note)
-            if checked[user_id]:
-                user, visibility = checked[user_id]
-                recipients.append((sid, user, visibility))
-        return recipients
-
-    def _shared_chat_session_ids(self, chat_id, target):
-        if not target or not chat_id:
-            return []
-        target = str(target)
-        if target in SESSION_POOL:
-            return [target]
-        room = f'chat:{chat_id}'
-        if target != room:
-            return []
-        session_ids = set(get_room_sid_map(self.manager, '/', room) or ())
-        if WEBSOCKET_MANAGER == 'redis':
-            # Sessions on other workers are only known through the shared pool.
-            for batch in get_session_pool_batches():
-                session_ids.update(sid for sid, entry in batch if entry and chat_id in (entry.get('chat_ids') or []))
-        return list(session_ids)
-
-    async def _shared_chat_policy(self, entry):
-        """Shared replies stream several events per second, so reuse each viewer's policy briefly."""
-        now = time.monotonic()
-        cached = SHARED_CHAT_POLICIES.get(entry['id'])
-        if cached and cached[0] > now:
-            return cached[1]
-        for user_id in [user_id for user_id, (expires_at, _) in SHARED_CHAT_POLICIES.items() if expires_at <= now]:
-            del SHARED_CHAT_POLICIES[user_id]
-        policy = await self._privacy_policy(entry, None, None)
-        SHARED_CHAT_POLICIES[entry['id']] = (now + SHARED_CHAT_POLICY_TTL, policy)
-        return policy
-
-    async def _emit_shared_chat(self, data, target, skip_sid, **kwargs):
-        """Send each viewer of a shared chat a copy limited to the users they may see."""
-        skipped = skip_sid if isinstance(skip_sid, (list, tuple, set)) else [skip_sid]
-        policies = {}
-        for sid in self._shared_chat_session_ids(data.get('chat_id'), target):
-            entry = SESSION_POOL.get(sid)
-            if sid in skipped or not entry or not entry.get('id'):
-                continue
-            user_id = entry['id']
-            if user_id not in policies:
-                policies[user_id] = await self._shared_chat_policy(entry)
-            if policies[user_id]:
-                _, visibility = policies[user_id]
-                await super().emit('events', sanitize_user_payload(data, visibility), to=sid, **kwargs)
-
-
 if WEBSOCKET_MANAGER == 'redis':
     sentinel_hosts = WEBSOCKET_SENTINEL_HOSTS or ''
     ws_redis_url = (
@@ -390,7 +118,7 @@ if WEBSOCKET_MANAGER == 'redis':
     )
     manager_class = AsyncRedisRoomChannelManager if WEBSOCKET_REDIS_ROOM_CHANNELS else socketio.AsyncRedisManager
     redis_manager = manager_class(ws_redis_url, redis_options=ws_redis_options, json=SOCKETIO_JSON)
-    sio = PrivacyAsyncServer(
+    sio = socketio.AsyncServer(
         cors_allowed_origins=SOCKETIO_CORS_ORIGINS,
         async_mode='asgi',
         json=SOCKETIO_JSON,
@@ -406,7 +134,7 @@ if WEBSOCKET_MANAGER == 'redis':
         engineio_logger=WEBSOCKET_SERVER_ENGINEIO_LOGGING,
     )
 else:
-    sio = PrivacyAsyncServer(
+    sio = socketio.AsyncServer(
         cors_allowed_origins=SOCKETIO_CORS_ORIGINS,
         async_mode='asgi',
         json=SOCKETIO_JSON,
@@ -792,13 +520,6 @@ async def get_user_ids_from_room(room) -> set[str]:
     return {user['id'] for user in users if user}
 
 
-def remember_session_resource(sid: str, field: str, resource_id: str) -> None:
-    """Index this authenticated session's room subscriptions in SESSION_POOL."""
-    session = SESSION_POOL.get(sid)
-    if session and resource_id not in session.get(field, []):
-        SESSION_POOL[sid] = {**session, field: [*session.get(field, []), resource_id]}
-
-
 async def emit_to_users(event: str, data: dict, user_ids: list[str]):
     """
     Send a message to specific users using their user:{id} rooms.
@@ -828,11 +549,9 @@ async def enter_room_for_users(room: str, user_ids: list[str]):
             if user.role != 'admin' and not await has_permission(user.id, 'features.channels', default_permissions):
                 continue
 
-            session_ids = get_session_ids_by_user_ids([user.id])
+            session_ids = get_session_ids_from_room(f'user:{user.id}')
             for sid in session_ids:
                 await sio.enter_room(sid, room)
-                if room.startswith('channel:'):
-                    remember_session_resource(sid, 'channel_ids', room.removeprefix('channel:'))
     except Exception as e:
         log.debug('Failed to make users %s join room %s: %s', user_ids, room, e)
 
@@ -850,14 +569,6 @@ async def leave_room_for_users(room: str, user_ids: list[str]):
                 await leave_note(sid, {'note_id': room.removeprefix('note:')})
             else:
                 await sio.leave_room(sid, room)
-                session = SESSION_POOL.get(sid)
-                channel_id = room.removeprefix('channel:')
-                if room.startswith('channel:') and session and channel_id in session.get('channel_ids', []):
-                    # PrivacyAsyncServer finds channel recipients through this index too.
-                    SESSION_POOL[sid] = {
-                        **session,
-                        'channel_ids': [item for item in session['channel_ids'] if item != channel_id],
-                    }
         except Exception as e:
             log.debug('Failed to make session %s leave room %s: %s', sid, room, e)
 
@@ -927,7 +638,7 @@ async def connect(sid, environ, auth):
                 ),
                 'last_seen_at': int(time.time()),
             }
-            SESSION_POOL[sid] = {**(SESSION_POOL.get(sid) or {}), **socket_user}
+            SESSION_POOL[sid] = socket_user
             await sio.save_session(sid, {'user': socket_user, 'token': auth['token']})
             LOCAL_AUTHENTICATED_SIDS.add(sid)
             await sio.enter_room(sid, f'user:{user.id}')
@@ -976,7 +687,6 @@ async def user_join(sid, data):
         log.debug('channels=%r', channels)
         for channel in channels:
             await sio.enter_room(sid, f'channel:{channel.id}')
-            remember_session_resource(sid, 'channel_ids', channel.id)
 
     return {'id': user.id, 'name': user.name}
 
@@ -1079,7 +789,6 @@ async def join_channel(sid, data):
         log.debug('channels=%r', channels)
         for channel in channels:
             await sio.enter_room(sid, f'channel:{channel.id}')
-            remember_session_resource(sid, 'channel_ids', channel.id)
 
 
 async def has_notes_access(user_id: str, role: str) -> bool:
@@ -1580,7 +1289,7 @@ async def yjs_document_update(sid, data):
                 return list(ydoc.get_update())
 
         if update:
-            user_id = user['id']
+            user_id = data.get('user_id', sid)
 
             stored = await YDOC_MANAGER.append_to_updates(
                 document_id=document_id,

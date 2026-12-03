@@ -435,7 +435,6 @@ async def update_skill_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='skill',
-        existing_grants=skill.access_grants,
     )
 
     await AccessGrants.set_access_grants('skill', id, form_data.access_grants, db=db)

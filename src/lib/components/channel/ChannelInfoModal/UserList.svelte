@@ -269,16 +269,10 @@
 							<div class=" dark:border-base-850 text-xs flex items-center justify-between">
 								<div class="px-2 py-1.5 font-normal text-base-900 dark:text-base-0 flex-1">
 									<div class="flex items-center gap-2">
-										<ProfilePreview
-											{user}
-											channelId={channel?.id}
-											side="right"
-											align="center"
-											sideOffset={6}
-										>
+										<ProfilePreview {user} side="right" align="center" sideOffset={6}>
 											<img
 												class="rounded-2xl w-6 h-6 object-cover flex-shrink-0"
-												src={`${WEBUI_API_BASE_URL}/users/${user.id}/profile/image?channel_id=${encodeURIComponent(channel?.id ?? '')}`}
+												src={`${WEBUI_API_BASE_URL}/users/${user.id}/profile/image`}
 												alt="user"
 											/>
 										</ProfilePreview>

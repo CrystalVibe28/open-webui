@@ -3,7 +3,6 @@
 	import type { Embed } from '$lib/apis/apps';
 
 	export let embed: Embed;
-	export let channelId: string | null = null;
 
 	let failedThumbnail: string | null = null;
 	$: accent = embed.color == null ? undefined : `#${embed.color.toString(16).padStart(6, '0')}`;
@@ -34,7 +33,7 @@
 				</div>
 			{/if}
 			{#if embed.description}
-				<Markdown content={embed.description} {channelId} allowEmbeds={false} allowHtml={false} />
+				<Markdown content={embed.description} allowEmbeds={false} allowHtml={false} />
 			{/if}
 		</div>
 		{#if embed.thumbnail?.url && failedThumbnail !== embed.thumbnail.url}
@@ -53,7 +52,7 @@
 			{#each embed.fields as field}
 				<div class="min-w-0 {field.inline ? '' : 'col-span-full'}">
 					<div class="mb-0.5 text-xs font-semibold">{field.name}</div>
-					<Markdown content={field.value} {channelId} allowEmbeds={false} allowHtml={false} />
+					<Markdown content={field.value} allowEmbeds={false} allowHtml={false} />
 				</div>
 			{/each}
 		</div>

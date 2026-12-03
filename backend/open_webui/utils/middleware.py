@@ -6,7 +6,6 @@ import html
 import inspect
 import json
 import logging
-import math
 import mimetypes
 import os
 import re
@@ -4098,74 +4097,8 @@ async def outlet_filter_handler(ctx):
         log.debug('Error running outlet filters: %s', e)
 
 
-def get_model_context_usage_checkpoint(usage: dict | None, model_id: str | None) -> dict | None:
-    if not usage or not model_id:
-        return None
-
-    for key in ('prompt_tokens', 'input_tokens', 'prompt_eval_count', 'prompt_n'):
-        input_tokens = usage.get(key)
-        if (
-            isinstance(input_tokens, bool)
-            or not isinstance(input_tokens, (int, float))
-            or (isinstance(input_tokens, float) and not math.isfinite(input_tokens))
-            or input_tokens <= 0
-            or input_tokens > 9_007_199_254_740_991
-            or input_tokens != int(input_tokens)
-        ):
-            continue
-
-        output_tokens = 0
-        for output_key in ('completion_tokens', 'output_tokens', 'eval_count', 'predicted_n'):
-            value = usage.get(output_key)
-            if (
-                not isinstance(value, bool)
-                and isinstance(value, (int, float))
-                and (not isinstance(value, float) or math.isfinite(value))
-                and 0 <= value <= 9_007_199_254_740_991
-                and value == int(value)
-            ):
-                output_tokens = int(value)
-                break
-
-        return {
-            'model_id': model_id,
-            'input_tokens': int(input_tokens),
-            'output_tokens': output_tokens,
-        }
-
-    return None
-
-
-async def persist_model_context_usage_checkpoint(
-    chat_id: str,
-    message_id: str,
-    model_id: str | None,
-    usage: dict | None,
-) -> None:
-    checkpoint = get_model_context_usage_checkpoint(usage, model_id)
-    if not checkpoint:
-        return
-
-    message = await Chats.get_message_by_id_and_message_id(chat_id, message_id)
-    if message and message.get('selectedModelId'):
-        return  # a router reply (e.g. continued) is stored under the router id, not the model that used the context
-    meta = message.get('meta') if message else None
-    await Chats.upsert_message_to_chat_by_id_and_message_id(
-        chat_id,
-        message_id,
-        {
-            'meta': {
-                **(meta if isinstance(meta, dict) else {}),
-                'model_context_usage': checkpoint,
-            }
-        },
-        touch=False,
-    )
-
-
 async def non_streaming_chat_response_handler(response, ctx):
     request = ctx['request']
-    form_data = ctx['form_data']
 
     user = ctx['user']
     metadata = ctx['metadata']
@@ -4186,8 +4119,6 @@ async def non_streaming_chat_response_handler(response, ctx):
 
     chat_id = metadata.get('chat_id') or ''
     save_to_chat = is_saved_chat_id(chat_id)
-    response_failed = bool(response_data.get('error'))
-
     continuing = bool(metadata.get('assistant_message_id'))
 
     if event_emitter:
@@ -4317,11 +4248,6 @@ async def non_streaming_chat_response_handler(response, ctx):
                         content = get_output_text(response_output)
 
                     response_output = [*(metadata.get('initial_output') or []), *response_output]
-                    usage = normalize_usage(response_data.get('usage', {}) or {})
-                    if continuing:
-                        usage = merge_usage(
-                            (ctx.get('assistant_message') or {}).get('usage'), usage or {'incomplete': True}
-                        )
                     from open_webui.utils.subagents import has_upcoming_reply
 
                     await event_emitter(
@@ -4332,7 +4258,6 @@ async def non_streaming_chat_response_handler(response, ctx):
                                 'done': True,
                                 'output': response_output,
                                 'title': title,
-                                **({'usage': usage} if usage else {}),
                                 'has_upcoming_reply': save_to_chat
                                 and await has_upcoming_reply(
                                     request, user.id, metadata['chat_id'], metadata['message_id']
@@ -4342,6 +4267,11 @@ async def non_streaming_chat_response_handler(response, ctx):
                     )
 
                     # Save message in the database
+                    usage = normalize_usage(response_data.get('usage', {}) or {})
+                    if continuing:
+                        usage = merge_usage(
+                            (ctx.get('assistant_message') or {}).get('usage'), usage or {'incomplete': True}
+                        )
                     finish_reason = choices[0].get('finish_reason') if choices else None
 
                     if save_to_chat:
@@ -4353,22 +4283,9 @@ async def non_streaming_chat_response_handler(response, ctx):
                                 'meta': {'response_ended_at': time.time()},
                                 'role': 'assistant',
                                 'output': response_output,
-                                **({'error': None} if not response_failed else {}),
                                 **({'usage': usage} if usage else {}),
                             },
                         )
-                        if not response_failed and not (
-                            metadata.get('selected_model_id') or response_data.get('selected_model_id')
-                        ):
-                            message = await Chats.get_message_by_id_and_message_id(
-                                metadata['chat_id'], metadata['message_id']
-                            )
-                            await persist_model_context_usage_checkpoint(
-                                metadata['chat_id'],
-                                metadata['message_id'],
-                                (message or {}).get('model') or metadata.get('model_id') or form_data.get('model'),
-                                usage,
-                            )
 
                     await publish_chat_finished_event(request, user, metadata, title, content, response_output)
 
@@ -4746,6 +4663,7 @@ async def streaming_chat_response_handler(response, ctx):
                     else None
                 )
             )
+
             tool_calls = []
 
             last_assistant_message = None
@@ -4801,8 +4719,6 @@ async def streaming_chat_response_handler(response, ctx):
                 content_parts = []
 
             usage = normalize_usage((message or {}).get('usage') or {}) if existing_output else None
-            model_context_usage_failed = False
-            has_selected_model_id = bool(metadata.get('selected_model_id'))
             finish_reason = None
             last_response_id = None
 
@@ -4875,8 +4791,6 @@ async def streaming_chat_response_handler(response, ctx):
                 return error if isinstance(error, (str, dict)) else str(error)
 
             async def emit_message_error(error_content):
-                nonlocal model_context_usage_failed
-                model_context_usage_failed = True
                 if save_to_chat:
                     await Chats.upsert_message_to_chat_by_id_and_message_id(
                         metadata['chat_id'],
@@ -4888,17 +4802,6 @@ async def streaming_chat_response_handler(response, ctx):
                         'type': 'chat:message:error',
                         'data': {'error': {'content': error_content}},
                     }
-                )
-
-            async def persist_completed_model_context_usage_checkpoint(completed_usage):
-                if not save_to_chat or has_selected_model_id:
-                    return
-
-                await persist_model_context_usage_checkpoint(
-                    metadata['chat_id'],
-                    metadata['message_id'],
-                    (message or {}).get('model') or metadata.get('model_id') or form_data.get('model'),
-                    completed_usage,
                 )
 
             reasoning_tags_param = metadata.get('params', {}).get('reasoning_tags')
@@ -4956,9 +4859,6 @@ async def streaming_chat_response_handler(response, ctx):
                         )
 
                 async def stream_body_handler(response, current_form_data):
-                    nonlocal content_parts
-                    nonlocal has_selected_model_id
-                    nonlocal model_context_usage_failed
                     nonlocal usage
                     nonlocal current_usage
                     nonlocal finish_reason
@@ -5093,7 +4993,6 @@ async def streaming_chat_response_handler(response, ctx):
                                 raw_obj = JSONCodec.loads(data)
                                 raw_error = raw_obj.get('error') if isinstance(raw_obj, dict) else None
                                 if raw_error:
-                                    model_context_usage_failed = True
                                     if save_to_chat:
                                         try:
                                             await Chats.upsert_message_to_chat_by_id_and_message_id(
@@ -5132,7 +5031,6 @@ async def streaming_chat_response_handler(response, ctx):
 
                                 if 'selected_model_id' in data:
                                     form_data['model'] = data['selected_model_id']
-                                    has_selected_model_id = True
                                     if save_to_chat:
                                         await Chats.upsert_message_to_chat_by_id_and_message_id(
                                             metadata['chat_id'],
@@ -5158,8 +5056,6 @@ async def streaming_chat_response_handler(response, ctx):
                                         finish_reason = data.get('response', {}).get('status', 'completed')
                                     response_data_is_delta = response_data_type.endswith('.delta')
                                     output, response_metadata = handle_responses_streaming_event(data, output)
-                                    if response_data_type == 'response.failed':
-                                        model_context_usage_failed = True
 
                                     if not response_data_is_delta:
                                         await flush_pending_delta_data()
@@ -5200,8 +5096,6 @@ async def streaming_chat_response_handler(response, ctx):
 
                                     # Merge metadata without 'done'; the outer middleware signals completion after tool calls.
                                     if response_metadata:
-                                        if response_metadata.get('error'):
-                                            model_context_usage_failed = True
                                         if ENABLE_RESPONSES_API_STATEFUL:
                                             response_id = response_metadata.pop('response_id', None)
                                             if response_id:
@@ -5268,7 +5162,6 @@ async def streaming_chat_response_handler(response, ctx):
                                     if not choices:
                                         error = data.get('error', {})
                                         if error:
-                                            model_context_usage_failed = True
                                             log.error('Provider returned error (streaming): %s', error)
                                             if save_to_chat:
                                                 try:
@@ -6691,7 +6584,6 @@ async def streaming_chat_response_handler(response, ctx):
                 }
 
                 if save_to_chat:
-                    successful_message_update = {'error': None} if not model_context_usage_failed else {}
                     # Save final output once. The delta path keeps in-progress
                     # state in response_streams instead of writing tokens to DB.
                     await Chats.upsert_message_to_chat_by_id_and_message_id(
@@ -6701,13 +6593,9 @@ async def streaming_chat_response_handler(response, ctx):
                             'done': True,
                             'meta': {'response_ended_at': time.time()},
                             'output': current_output,
-                            **successful_message_update,
                             **({'usage': usage} if usage else {}),
                         },
                     )
-
-                if not model_context_usage_failed:
-                    await persist_completed_model_context_usage_checkpoint(usage)
 
                 await clear_response_stream(request.app.state.redis, response_stream_task_id)
                 await publish_chat_finished_event(

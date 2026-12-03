@@ -709,7 +709,6 @@ async def update_note_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='note',
-        existing_grants=note.access_grants,
     )
 
     await AccessGrants.set_access_grants('note', id, form_data.access_grants, db=db)

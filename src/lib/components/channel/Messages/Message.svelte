@@ -394,7 +394,7 @@
 				</div>
 			{/if}
 
-			{#if message?.reply_to_message}
+			{#if message?.reply_to_message?.user}
 				<div class="relative text-xs mb-1">
 					<div
 						class="absolute h-3 w-6 left-3 top-2 rounded-tl-lg border-t-[1.5px] border-l-[1.5px] border-base-200 dark:border-base-700 z-0"
@@ -437,18 +437,12 @@
 							{:else}
 								<Grid className="size-4 ml-0.5" />
 							{/if}
-						{:else if message.reply_to_message.user?.id}
+						{:else}
 							<img
 								src={message.reply_to_message.user?.role === 'webhook'
 									? `${WEBUI_API_BASE_URL}/channels/webhooks/${message.reply_to_message.user?.id}/profile/image`
-									: `${WEBUI_API_BASE_URL}/users/${message.reply_to_message.user?.id}/profile/image?channel_id=${encodeURIComponent(channel?.id ?? '')}`}
+									: `${WEBUI_API_BASE_URL}/users/${message.reply_to_message.user?.id}/profile/image`}
 								alt={message.reply_to_message.user?.name ?? $i18n.t('Unknown User')}
-								class="size-4 ml-0.5 rounded-full object-cover"
-							/>
-						{:else}
-							<img
-								src="/user.png"
-								alt={$i18n.t('Unknown User')}
 								class="size-4 ml-0.5 rounded-full object-cover"
 							/>
 						{/if}
@@ -465,7 +459,6 @@
 							<Markdown
 								id={`${contentId}-reply-to`}
 								content={getAppMessageText(message?.reply_to_message)}
-								channelId={channel?.id}
 								allowHtml={!message?.reply_to_message?.app_id}
 								allowEmbeds={false}
 							/>
@@ -516,19 +509,13 @@
 									src={`${WEBUI_API_BASE_URL}/channels/webhooks/${message.user?.id}/profile/image`}
 									className={'size-6 mt-0.5 rounded-full!'}
 								/>
-							{:else if message.user?.id}
-								<ProfilePreview user={message.user} channelId={channel?.id}>
+							{:else}
+								<ProfilePreview user={message.user}>
 									<ProfileImage
-										src={`${WEBUI_API_BASE_URL}/users/${message.user?.id}/profile/image?channel_id=${encodeURIComponent(channel?.id ?? '')}`}
+										src={`${WEBUI_API_BASE_URL}/users/${message.user?.id}/profile/image`}
 										className={'size-6 mt-0.5 rounded-full!'}
 									/>
 								</ProfilePreview>
-							{:else}
-								<img
-									src="/user.png"
-									alt={$i18n.t('Unknown User')}
-									class="size-6 mt-0.5 object-cover rounded-full"
-								/>
 							{/if}
 						{:else if message.created_at}
 							<div
@@ -556,7 +543,7 @@
 								{#if message?.meta?.model_id}
 									{message?.meta?.model_name ?? message?.meta?.model_id}
 								{:else}
-									{message?.user?.name ?? $i18n.t('Unknown User')}
+									{message?.user?.name}
 								{/if}
 							</div>
 
@@ -686,19 +673,13 @@
 										id={renderedMessageId}
 										output={messageOutput}
 										done={message?.meta?.done ?? false}
-										channelId={channel?.id}
 										allowEmbeds={false}
 									/>
 								{:else if (message?.content ?? '').trim() === '' && message?.meta?.model_id}
 									<Skeleton />
 								{:else}
 									<div class="markdown-prose">
-										<Markdown
-											id={contentId}
-											content={message.content}
-											channelId={channel?.id}
-											allowEmbeds={false}
-										/>
+										<Markdown id={contentId} content={message.content} allowEmbeds={false} />
 									</div>
 									{#if message.created_at !== message.updated_at && (message?.meta?.model_id ?? null) === null}<span
 											class="text-base-500 text-[0.625rem] pl-1 self-center"

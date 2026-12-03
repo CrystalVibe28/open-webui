@@ -109,15 +109,7 @@ export const getChannelMentionCandidates = async (
 					queries.map(async (query) => {
 						const users: { id: string; name: string }[] = [];
 						for (let page = 1; ; page++) {
-							const result = await searchUsers(
-								token,
-								query,
-								'name',
-								'asc',
-								page,
-								undefined,
-								channelId
-							);
+							const result = await searchUsers(token, query, 'name', 'asc', page);
 							if (!result) throw new Error('Failed to load mention suggestions');
 							users.push(...result.users);
 							if (!result.users.length || users.length >= result.total) break;

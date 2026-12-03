@@ -5,7 +5,7 @@
 
 	import { getChannelMentionApps } from '$lib/apis/channels';
 	import { mentionAttributes } from '$lib/utils/channelMentions';
-	import { baseModels, channels, models, config, user } from '$lib/stores';
+	import { baseModels, channels, models, config } from '$lib/stores';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import DropdownMenu from '$lib/components/common/DropdownMenu.svelte';
 	import Grid from '$lib/components/icons/Grid.svelte';
@@ -57,7 +57,7 @@
 			return;
 		}
 		const [channelMembers, searchResults] = await Promise.all([
-			requestChannelId && $user?.role === 'admin'
+			requestChannelId
 				? getChannelMembersById(
 						localStorage.token,
 						requestChannelId,
@@ -72,19 +72,13 @@
 						return null;
 					})
 				: Promise.resolve(null),
-			searchUsers(
-				localStorage.token,
-				requestQuery,
-				undefined,
-				undefined,
-				1,
-				signal,
-				$user?.role === 'admin' ? undefined : requestChannelId
-			).catch((error) => {
-				if (signal.aborted) return null;
-				console.error('Error searching users:', error);
-				return null;
-			})
+			searchUsers(localStorage.token, requestQuery, undefined, undefined, 1, signal).catch(
+				(error) => {
+					if (signal.aborted) return null;
+					console.error('Error searching users:', error);
+					return null;
+				}
+			)
 		]);
 
 		if (signal.aborted) return;
@@ -276,7 +270,7 @@
 								/>
 							{:else if item.type === 'user'}
 								<img
-									src={`${WEBUI_API_BASE_URL}/users/${item.id}/profile/image?channel_id=${encodeURIComponent(channelId ?? '')}`}
+									src={`${WEBUI_API_BASE_URL}/users/${item.id}/profile/image`}
 									alt={item?.label ?? item.id}
 									class="size-4 shrink-0 rounded-full object-cover"
 									on:error={(e) => {

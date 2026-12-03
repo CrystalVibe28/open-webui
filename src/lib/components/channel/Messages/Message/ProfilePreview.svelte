@@ -18,7 +18,6 @@
 	import UserStatusLinkPreview from './UserStatusLinkPreview.svelte';
 
 	export let user: { id?: string | null; name?: string | null } | null = null;
-	export let channelId: string | null = null;
 
 	export let className = '';
 	export let align = 'center';
@@ -62,7 +61,7 @@
 			{/snippet}
 		</LinkPreview.Trigger>
 
-		<UserStatusLinkPreview id={user.id} {channelId} {openPreview} {side} {align} {sideOffset} />
+		<UserStatusLinkPreview id={user.id} {openPreview} {side} {align} {sideOffset} />
 	</LinkPreview.Root>
 {:else}
 	<slot />

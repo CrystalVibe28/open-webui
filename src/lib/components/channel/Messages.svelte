@@ -108,7 +108,7 @@
 							<div class="flex ml-[0.0625rem] mr-0.5">
 								{#each channel.users.filter((u) => u.id !== $user?.id).slice(0, 2) as u, index}
 									<img
-										src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image?channel_id=${encodeURIComponent(channel?.id ?? '')}`}
+										src={`${WEBUI_API_BASE_URL}/users/${u.id}/profile/image`}
 										alt={u.name}
 										class=" size-7 rounded-full object-cover border-2 border-base-0 dark:border-base-900 {index ===
 										1
@@ -171,8 +171,6 @@
 					) ||
 					messageList.at(messageIdx - 1)?.user_id !== message.user_id ||
 					messageList.at(messageIdx - 1)?.user?.id !== message.user?.id ||
-					// Hidden authors all arrive as user_id '' and user null; never merge them into one.
-					(!message.user_id && !message.user) ||
 					messageList.at(messageIdx - 1)?.meta?.model_id !== message?.meta?.model_id ||
 					message?.reply_to_message !== null}
 				onDelete={() => {

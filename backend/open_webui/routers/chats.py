@@ -63,8 +63,6 @@ from open_webui.utils.misc import get_message_list
 from open_webui.utils.models import get_all_models
 from open_webui.utils.tool_permissions import DEFAULT_TOOL_PERMISSIONS_AUTO_PROMPT, get_tool_permissions_auto_config
 from open_webui.utils.tool_search import DEFAULT_TOOL_SEARCH_DECISIONS_PROMPT, validate_decisions_config
-from open_webui.utils.user_visibility import UserVisibility
-from open_webui.utils.user_visibility_payload import sanitize_user_payload
 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -1116,7 +1114,7 @@ async def get_user_pinned_chats(
 CHAT_EXPORT_BATCH_SIZE = 100
 
 
-async def generate_chat_export_ndjson(user):
+async def generate_chat_export_ndjson(user_id: str):
     """
     Async generator that streams all user chats as NDJSON (one JSON object per line).
 
@@ -1124,13 +1122,10 @@ async def generate_chat_export_ndjson(user):
     entire duration, which is critical for SQLite environments.
     """
     skip = 0
-    # A stream bypasses UserVisibilityMiddleware; cloned and replied-to shared chats
-    # carry other users' identities in their messages.
-    visibility = await UserVisibility.load(user)
 
     while True:
         result = await Chats.get_chats_by_user_id(
-            user.id,
+            user_id,
             skip=skip,
             limit=CHAT_EXPORT_BATCH_SIZE,
             db=None,
@@ -1140,11 +1135,7 @@ async def generate_chat_export_ndjson(user):
 
         for chat in await chat_responses(result.items):
             try:
-                if visibility.user_ids is None:
-                    yield chat.model_dump_json() + '\n'
-                else:
-                    data = sanitize_user_payload(chat.model_dump(mode='json'), visibility)
-                    yield JSONCodec.dumps(data, ensure_ascii=False) + '\n'
+                yield chat.model_dump_json() + '\n'
             except Exception as e:
                 log.exception(f'Error serializing chat {chat.id}: {e}')
 
@@ -1157,7 +1148,7 @@ async def generate_chat_export_ndjson(user):
 @router.get('/all')
 async def get_user_chats(user=Depends(get_verified_user)):
     return StreamingResponse(
-        generate_chat_export_ndjson(user),
+        generate_chat_export_ndjson(user.id),
         media_type='application/x-ndjson',
     )
 
@@ -2373,7 +2364,6 @@ async def update_shared_chat_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='shared_chat',
-        existing_grants=await AccessGrants.get_grants_by_resource('shared_chat', id, db=db),
         db=db,
     )
 

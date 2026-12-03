@@ -1725,18 +1725,8 @@ async def search_users(
         return JSONCodec.dumps({'error': 'Verified user context required'})
 
     try:
-        from open_webui.utils.user_visibility import UserVisibility
-
-        viewer = await Users.get_user_by_id(__user__.get('id'))
-        if not viewer:
-            return JSONCodec.dumps({'error': 'User not found'})
-        visibility = await UserVisibility.load(viewer)
-        user_filter = {'query': query, 'roles': ['user', 'admin']}
-        if visibility.user_ids is not None:
-            # Filter in the query so hidden users never use up the result limit.
-            user_filter['user_ids'] = list(visibility.user_ids)
         result = await Users.get_users(
-            filter=user_filter,
+            filter={'query': query, 'roles': ['user', 'admin']},
             sort={'order_by': 'name', 'direction': 'asc'},
             limit=max(1, min(count, 20)),
         )
@@ -2135,13 +2125,6 @@ async def search_channel_messages(
 
     try:
         user_id = __user__.get('id')
-        from open_webui.utils.user_visibility import UserVisibility
-        from open_webui.utils.user_visibility_payload import sanitize_user_payload
-
-        viewer = await Users.get_user_by_id(user_id)
-        if not viewer:
-            return JSONCodec.dumps({'error': 'User not found'})
-        visibility = await UserVisibility.load(viewer)
 
         # Get all channels the user has access to
         user_channels = await Channels.get_channels_by_user_id(user_id)
@@ -2167,21 +2150,17 @@ async def search_channel_messages(
         results = []
         for msg in matching_messages:
             channel = channel_map.get(msg.channel_id)
-            try:
-                channel_visibility = await visibility.for_channel(channel)
-            except HTTPException:
-                continue  # one unreadable channel must not fail the whole search
 
-            # Sanitize before matching and truncating, so hidden mentions cannot
-            # independently surface a result or leak through a clipped token.
-            content = sanitize_user_payload(msg.content or '', channel_visibility)
+            # Extract snippet around the match
+            content = msg.content or ''
             lower_query = query.lower()
             idx = content.lower().find(lower_query)
-            if idx == -1:
-                continue
-            start = max(0, idx - 50)
-            end = min(len(content), idx + len(query) + 100)
-            snippet = ('...' if start > 0 else '') + content[start:end] + ('...' if end < len(content) else '')
+            if idx != -1:
+                start = max(0, idx - 50)
+                end = min(len(content), idx + len(query) + 100)
+                snippet = ('...' if start > 0 else '') + content[start:end] + ('...' if end < len(content) else '')
+            else:
+                snippet = content[:150] + ('...' if len(content) > 150 else '')
 
             results.append(
                 {
@@ -2220,13 +2199,6 @@ async def view_channel_message(
 
     try:
         user_id = __user__.get('id')
-        from open_webui.utils.user_visibility import UserVisibility
-        from open_webui.utils.user_visibility_payload import sanitize_user_payload
-
-        viewer = await Users.get_user_by_id(user_id)
-        if not viewer:
-            return JSONCodec.dumps({'error': 'User not found'})
-        visibility = await UserVisibility.load(viewer)
 
         message = await Messages.get_message_by_id(message_id)
 
@@ -2263,9 +2235,7 @@ async def view_channel_message(
         if message.user:
             result['user_name'] = message.user.name
 
-        return JSONCodec.dumps(
-            sanitize_user_payload(result, await visibility.for_channel(channel)), ensure_ascii=False
-        )
+        return JSONCodec.dumps(result, ensure_ascii=False)
     except Exception as e:
         log.exception(f'view_channel_message error: {e}')
         return JSONCodec.dumps({'error': str(e)})
@@ -2290,13 +2260,6 @@ async def view_channel_thread(
 
     try:
         user_id = __user__.get('id')
-        from open_webui.utils.user_visibility import UserVisibility
-        from open_webui.utils.user_visibility_payload import sanitize_user_payload
-
-        viewer = await Users.get_user_by_id(user_id)
-        if not viewer:
-            return JSONCodec.dumps({'error': 'User not found'})
-        visibility = await UserVisibility.load(viewer)
 
         # Get the parent message
         parent_message = await Messages.get_message_by_id(parent_message_id)
@@ -2348,16 +2311,13 @@ async def view_channel_thread(
             )
 
         return JSONCodec.dumps(
-            sanitize_user_payload(
-                {
-                    'channel_id': parent_message.channel_id,
-                    'channel_name': channel.name,
-                    'thread_id': parent_message_id,
-                    'message_count': len(messages),
-                    'messages': messages,
-                },
-                await visibility.for_channel(channel),
-            ),
+            {
+                'channel_id': parent_message.channel_id,
+                'channel_name': channel.name,
+                'thread_id': parent_message_id,
+                'message_count': len(messages),
+                'messages': messages,
+            },
             ensure_ascii=False,
         )
     except Exception as e:

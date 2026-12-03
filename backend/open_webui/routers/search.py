@@ -4,7 +4,7 @@ import logging
 from typing import Literal
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from open_webui.internal.db import get_async_session, strip_nul_from_json
 from open_webui.models.access_grants import AccessGrant, AccessGrants
 from open_webui.models.channels import ChannelMember, Channels
@@ -20,8 +20,6 @@ from open_webui.models.tags import resource_tag_filter
 from open_webui.models.users import User
 from open_webui.utils.access_control import has_permission
 from open_webui.utils.auth import get_verified_user
-from open_webui.utils.user_visibility import UserVisibility
-from open_webui.utils.user_visibility_payload import mention_safe_bounds
 from pydantic import BaseModel, Field
 from sqlalchemy import BigInteger, and_, case, cast, func, literal, or_, select, text, union_all
 from sqlalchemy.exc import DBAPIError
@@ -72,8 +70,11 @@ def excerpt(content: str, query: str, length: int = 200) -> str:
     positions = [content.lower().find(term) for term in terms_for(query)]
     position = min((p for p in positions if p >= 0), default=0)
     start = max(0, position - length // 4)
-    start, end = mention_safe_bounds(content, start, start + length)
-    return ('…' if start else '') + content[start:end].strip() + ('…' if end < len(content) else '')
+    return (
+        ('…' if start else '')
+        + content[start : start + length].strip()
+        + ('…' if start + length < len(content) else '')
+    )
 
 
 def chat_passage(data: dict, query: str) -> tuple[str, str | None]:
@@ -171,18 +172,6 @@ async def search_workspace(  # noqa: C901 — keep permission scoping and source
     channels = await Channels.get_channels_by_user_id(user.id, db=db) if 'message' in enabled else []
     channel_map = {c.id: c for c in channels}
     channel_names = {c.id: c.name for c in channels}
-    visibility = await UserVisibility.load(user, db=db)
-    channel_visibility = {}
-
-    async def visible_in(channel):
-        # The same channel-scoped set the channel endpoints apply to authors.
-        if channel.id not in channel_visibility:
-            try:
-                channel_visibility[channel.id] = await visibility.for_channel(channel, db=db)
-            except HTTPException:
-                channel_visibility[channel.id] = UserVisibility(user.id, set(), visibility.group_ids)
-        return channel_visibility[channel.id]
-
     direct_message_ids = [c.id for c in channels if c.type == 'dm' and not c.name]
     if direct_message_ids:
         members = (
@@ -477,13 +466,10 @@ async def search_workspace(  # noqa: C901 — keep permission scoping and source
         else:
             channel = channel_map[item.channel_id]
             url = '/channels/' + channel.id + '?' + urlencode({'thread': item.parent_id or item.id, 'message': item.id})
-            author = row[1]
-            if author and item.user_id and not (await visible_in(channel)).can_see(item.user_id):
-                author = 'Unknown User'
             append_result(
                 'message:' + item.id,
                 'message',
-                author or 'Message',
+                row[1] or 'Message',
                 channel_names[channel.id] if channel.type == 'dm' else '#' + channel_names[channel.id],
                 item.content,
                 url,

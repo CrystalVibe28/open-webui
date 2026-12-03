@@ -109,13 +109,6 @@
 	import { resolveLocalizedModelPromptSuggestions } from '$lib/utils/localizedContent';
 	import { resumeTemporaryChat } from '$lib/apis';
 	import {
-		countToolUsageItems,
-		findLatestModelContextUsage,
-		getLatestInputTokens,
-		getLatestOutputTokens,
-		type ModelContextUsage
-	} from '$lib/utils/modelContextUsage';
-	import {
 		applyResponseStreamEvent,
 		getOutputText,
 		getPendingAskUserFromMessage,
@@ -693,201 +686,6 @@
 		liveStatus = $i18n.t('Response complete');
 	}
 
-	type PendingModelContextUsage = {
-		modelId: string;
-		baselineToolCount: number;
-		hasToolActivity: boolean;
-		inputTokens?: number;
-		outputTokens?: number;
-	};
-	type ModelContextUsageCandidate = ModelContextUsage & { messageId: string };
-
-	let committedModelContextUsage: ModelContextUsage | null = null;
-	let previewModelContextUsage: ModelContextUsageCandidate | null = null;
-	let pendingModelContextUsage = new Map<string, PendingModelContextUsage>();
-	let modelContextUsage: ModelContextUsage | null = null;
-	$: modelContextUsage = previewModelContextUsage ?? committedModelContextUsage;
-
-	const getEffectiveSingleModelId = () => {
-		const modelIds = atSelectedModel !== undefined ? [atSelectedModel.id] : selectedModels;
-		return modelIds.length === 1 && modelIds[0] ? modelIds[0] : null;
-	};
-
-	const isMessageOnActiveBranch = (messageId: string) =>
-		Boolean(
-			history?.currentId &&
-			createMessagesList(history, history.currentId).some(
-				(message: any) => message.id === messageId
-			)
-		);
-
-	const clearContextUsagePreview = () => {
-		previewModelContextUsage = null;
-	};
-
-	const rollbackPendingModelContextUsage = (messageId: string) => {
-		const pending = pendingModelContextUsage.get(messageId);
-		const message = history?.messages?.[messageId];
-		if (!pending || !message) return;
-
-		// usage and error belong to the rest of the UI; only keep this reply out of the meter.
-		message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
-	};
-
-	// The rollback flags the stored message; a caller that writes back its own copy keeps the flag.
-	const keepModelContextUsageDiscarded = (message: any) => {
-		if (history.messages[message?.id]?.info?.modelContextUsageDiscarded) {
-			message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
-		}
-	};
-
-	const clearPendingModelContextUsage = (messageIds?: string[]) => {
-		const ids = messageIds ?? [...pendingModelContextUsage.keys()];
-
-		for (const messageId of ids) {
-			rollbackPendingModelContextUsage(messageId);
-			pendingModelContextUsage.delete(messageId);
-		}
-		if (previewModelContextUsage && ids.includes(previewModelContextUsage.messageId)) {
-			clearContextUsagePreview();
-		}
-	};
-
-	const clearModelContextUsage = () => {
-		committedModelContextUsage = null;
-		clearPendingModelContextUsage();
-	};
-
-	const beginModelContextUsage = (message: any) => {
-		if (!message?.id || !message?.model) return;
-		const modelId = message.selectedModelId ?? message.model;
-		const baselineToolCount = countToolUsageItems(message.output);
-		const baselineInputTokens = getLatestInputTokens(message?.usage ?? message?.info?.usage);
-		const baselineOutputTokens = getLatestOutputTokens(message?.usage ?? message?.info?.usage);
-		const storedCheckpoint = message?.meta?.model_context_usage;
-		const existingCheckpoint =
-			message?.info?.modelContextUsage ??
-			(storedCheckpoint
-				? {
-						modelId: storedCheckpoint.model_id,
-						inputTokens: storedCheckpoint.input_tokens,
-						outputTokens: storedCheckpoint.output_tokens
-					}
-				: null);
-		const hasValidCheckpoint =
-			existingCheckpoint?.modelId === modelId &&
-			Number.isSafeInteger(existingCheckpoint?.inputTokens) &&
-			existingCheckpoint.inputTokens > 0;
-		if (
-			!hasValidCheckpoint &&
-			!message.selectedModelId &&
-			!message.arena &&
-			!message.error &&
-			!message.info?.modelContextUsageDiscarded &&
-			!(message?.usage ?? message?.info?.usage)?.incomplete &&
-			baselineInputTokens
-		) {
-			const checkpoint = {
-				modelId,
-				inputTokens: baselineInputTokens,
-				outputTokens: baselineOutputTokens
-			};
-			message.info = {
-				...(message.info ?? {}),
-				modelContextUsage: checkpoint
-			};
-			message.meta = {
-				...(message.meta ?? {}),
-				model_context_usage: {
-					model_id: modelId,
-					input_tokens: baselineInputTokens,
-					output_tokens: baselineOutputTokens
-				}
-			};
-		}
-		pendingModelContextUsage.set(message.id, {
-			modelId,
-			baselineToolCount,
-			hasToolActivity: false
-		});
-		if (previewModelContextUsage?.messageId === message.id) clearContextUsagePreview();
-	};
-
-	const updateModelContextUsagePreview = (message: any) => {
-		const pending = pendingModelContextUsage.get(message?.id);
-		if (!pending) return;
-
-		pending.hasToolActivity =
-			pending.hasToolActivity || countToolUsageItems(message.output) > pending.baselineToolCount;
-		if (
-			pending.hasToolActivity &&
-			pending.inputTokens &&
-			pending.modelId === getEffectiveSingleModelId() &&
-			isMessageOnActiveBranch(message.id)
-		) {
-			previewModelContextUsage = {
-				messageId: message.id,
-				modelId: pending.modelId,
-				inputTokens: pending.inputTokens,
-				outputTokens: pending.outputTokens
-			};
-		}
-	};
-
-	const recordModelContextUsage = (message: any, usage: Record<string, unknown>) => {
-		const pending = pendingModelContextUsage.get(message?.id);
-		const inputTokens = getLatestInputTokens(usage);
-		if (!pending || !inputTokens) return;
-
-		pending.inputTokens = inputTokens;
-		pending.outputTokens = getLatestOutputTokens(usage);
-		updateModelContextUsagePreview(message);
-	};
-
-	const settleModelContextUsage = (message: any) => {
-		pendingModelContextUsage.delete(message?.id);
-		if (previewModelContextUsage?.messageId === message?.id) clearContextUsagePreview();
-	};
-
-	const commitCompletedModelContextUsage = (message: any, usage: any) => {
-		// Also for a reply this tab did not start (a shared chat, another tab): the backend stores the
-		// same checkpoint on completion, and its usage may be marked incomplete, which the fallback skips.
-		// Only the completion event's own usage counts: stopping a paused reply sends done without usage.
-		if (message?.error || message?.selectedModelId || message?.arena) return;
-		const modelId = message?.model;
-		const inputTokens = getLatestInputTokens(usage);
-		if (!modelId || !inputTokens) return;
-
-		const outputTokens = getLatestOutputTokens(usage);
-		const checkpoint = { modelId, inputTokens, outputTokens };
-		message.info = { ...(message.info ?? {}), modelContextUsage: checkpoint };
-		message.meta = {
-			...(message.meta ?? {}),
-			model_context_usage: {
-				model_id: modelId,
-				input_tokens: inputTokens,
-				output_tokens: outputTokens
-			}
-		};
-
-		if (modelId === getEffectiveSingleModelId() && isMessageOnActiveBranch(message.id)) {
-			committedModelContextUsage = checkpoint;
-		}
-	};
-
-	const hydrateModelContextUsage = () => {
-		const modelId = getEffectiveSingleModelId();
-		committedModelContextUsage =
-			modelId && history?.currentId
-				? findLatestModelContextUsage(createMessagesList(history, history.currentId), modelId)
-				: null;
-	};
-
-	const handleModelContextBranchChange = () => {
-		clearContextUsagePreview();
-		hydrateModelContextUsage();
-	};
-
 	// Chat Input
 	export let prompt = '';
 	let chatFiles: any[] = [];
@@ -1209,14 +1007,6 @@
 		}
 	};
 
-	// A different model has its own context window; read that model's latest checkpoint.
-	let modelContextUsageModelIds = [''];
-	$: if (!equal(selectedModelIds, modelContextUsageModelIds)) {
-		clearContextUsagePreview();
-		hydrateModelContextUsage();
-		modelContextUsageModelIds = structuredClone(selectedModelIds);
-	}
-
 	const mergeFiles = (current, incoming) => {
 		const seen = new Set();
 		return [...(incoming ?? []), ...(current ?? [])].filter((file) => {
@@ -1379,7 +1169,6 @@
 	const initEmbeddedDraft = async () => {
 		const signal = startChatLoad();
 		modelDefaults = null;
-		clearModelContextUsage();
 		machineContext = embeddedDraft?.machineContext ?? null;
 		clearTimeout(saveControlsTimer);
 		await saveControls();
@@ -2199,7 +1988,6 @@
 					autoScrollToBottom();
 				} else if (type === 'chat:active') {
 					if (!data?.active) {
-						clearPendingModelContextUsage();
 						taskIds = null;
 						if ($chatId && !$temporaryChat && hasPendingAssistantLeaf(event?.message_id ?? null)) {
 							await loadChat();
@@ -2225,13 +2013,6 @@
 					}
 					message.bridgeCancelled = true;
 					bridgeCancellations.get(event.message_id)?.();
-					clearPendingModelContextUsage(
-						message?.parentId && history.messages[message.parentId]
-							? history.messages[message.parentId].childrenIds
-							: [message.id]
-					);
-					// Also for a shared viewer, which has no pending entry for this reply.
-					message.info = { ...(message.info ?? {}), modelContextUsageDiscarded: true };
 					if (data?.output) {
 						message.output = data.output;
 					}
@@ -2270,7 +2051,6 @@
 						}
 					}, 100);
 				} else if (type === 'chat:message:error') {
-					clearPendingModelContextUsage([message.id]);
 					const responseCompleted = message.done;
 					if (event.shared) {
 						message.error = data.error;
@@ -2399,10 +2179,7 @@
 					console.log('Unknown message type', data);
 				}
 
-				if (message) {
-					keepModelContextUsageDiscarded(message);
-					history.messages[event.message_id] = message;
-				}
+				if (message) history.messages[event.message_id] = message;
 			}
 		} else {
 			// Non-active chat completion: queue stays in the global store.
@@ -3378,7 +3155,6 @@
 		cancelBrowserInteractions();
 		bridge?.end();
 		console.log('initNewChat');
-		clearModelContextUsage();
 		resetWebSearchConfirmation();
 
 		// Mark the outgoing chat as read before resetting; in-place created chats
@@ -3679,7 +3455,6 @@
 		}
 		const initialHistory = { ...history, messages: { ...history.messages } };
 		noteChatDebug('loadChat start');
-		clearModelContextUsage();
 		// chatIdProp is empty for chats started from the home page (URL set via replaceState)
 		chatId.set(chatIdProp || $chatId);
 		noteChatDebug('loadChat set active chat id');
@@ -3801,11 +3576,6 @@
 				// nodes from failed regenerations (#24424, #24157, #20474)
 				sanitizeHistory(history);
 				cachedHistory = cached ? { ...history, messages: { ...history.messages } } : null;
-				hydrateModelContextUsage();
-				const loadedCurrentMessage = history.currentId ? history.messages[history.currentId] : null;
-				if (loadedCurrentMessage?.role === 'assistant' && loadedCurrentMessage?.done !== true) {
-					beginModelContextUsage(loadedCurrentMessage);
-				}
 
 				chatTitle.set(chatContent.title);
 				branchPointMessageId =
@@ -3856,13 +3626,6 @@
 						taskIds = pendingTaskIds;
 					} else {
 						taskIds = null;
-						const hasPendingAskUser =
-							currentMessage?.role === 'assistant' &&
-							!currentMessage.done &&
-							messageHasPendingAskUser(currentMessage);
-						if (currentMessage?.id && !hasPendingAskUser) {
-							clearPendingModelContextUsage([currentMessage.id]);
-						}
 						// No active tasks and message incomplete → generation was interrupted
 						if (pendingTaskIds.length === 0) {
 							for (const message of Object.values(history.messages)) {
@@ -4444,7 +4207,6 @@
 		if (output) {
 			message.output = output;
 			message.content = getOutputText(output);
-			updateModelContextUsagePreview(message);
 			if (
 				data.type === 'response.output_text.delta' &&
 				!shared &&
@@ -4498,7 +4260,6 @@
 
 		if (usage) {
 			message.usage = usage;
-			recordModelContextUsage(message, usage);
 			captureUsageCheckpoint(message);
 		}
 
@@ -4508,8 +4269,6 @@
 		if (done) {
 			message.done = true;
 			message.meta = { ...message.meta, response_ended_at: Date.now() / 1000 };
-			commitCompletedModelContextUsage(message, usage);
-			settleModelContextUsage(message);
 			if (shared) return;
 			if (message.error) {
 				bridge?.update();
@@ -5304,7 +5063,6 @@
 					modelIdx: modelIdx ? modelIdx : _modelIdx,
 					timestamp: Math.floor(Date.now() / 1000) // Unix epoch
 				};
-				beginModelContextUsage(responseMessage);
 
 				// Add message to history and Set currentId to messageId
 				target.messages[responseMessageId] = responseMessage;
@@ -5676,21 +5434,11 @@
 							}
 						: {}),
 					follow_up_generation: $settings?.autoFollowUps ?? true
-				},
-
-				...(stream && model.info?.meta?.capabilities?.usage === true
-					? {
-							stream_options: {
-								include_usage: true
-							}
-						}
-					: {})
+				}
 			},
 			`${WEBUI_BASE_URL}/api`
 		).catch(async (error) => {
 			console.log(error);
-			clearPendingModelContextUsage([responseMessage.id]);
-			keepModelContextUsageDiscarded(responseMessage);
 
 			let errorMessage = error;
 			if (error?.error?.message) {
@@ -5815,8 +5563,6 @@
 	};
 
 	const handleOpenAIError = (error, responseMessage) => {
-		clearPendingModelContextUsage([responseMessage.id]);
-		keepModelContextUsageDiscarded(responseMessage);
 		const responseFailed = responseMessage.done && responseMessage.error;
 		const errorMessage = getErrorMessage(error, $i18n.t('Server connection failed'));
 		responseMessage.error = { content: errorMessage };
@@ -5834,7 +5580,6 @@
 		const responseMessage = messageId ? history.messages[messageId] : null;
 		if (responseMessage && (responseMessage.user_id ?? chat?.user_id ?? $user?.id) !== $user?.id)
 			return;
-		clearPendingModelContextUsage();
 		eventTarget.dispatchEvent(new CustomEvent('voice:cancel_animation'));
 		cancelBrowserInteractions();
 		if (bridge?.connected && responseMessage) responseMessage.bridgeStopping = true;
@@ -5965,7 +5710,6 @@
 
 		if (history.messages[message.id].done == true) {
 			const responseMessage = history.messages[message.id];
-			beginModelContextUsage(responseMessage);
 			responseMessage.done = false;
 			responseMessage.error = null;
 			await tick();
@@ -6793,7 +6537,6 @@
 										className={embedded || fullWidthTabs ? 'h-full flex pt-4' : 'h-full flex pt-18'}
 										{sendMessage}
 										{showMessage}
-										onBranchChange={handleModelContextBranchChange}
 										{submitMessage}
 										{continueResponse}
 										{regenerateResponse}
@@ -6875,7 +6618,6 @@
 										{dropzoneId}
 										chatId={$chatId}
 										{contextUsage}
-										{modelContextUsage}
 										{contextCompactionEnabled}
 										{embedded}
 										autofocus={!embeddedCollapsed}
@@ -7014,7 +6756,6 @@
 										{dropzoneId}
 										chatId={$chatId}
 										{contextUsage}
-										{modelContextUsage}
 										{contextCompactionEnabled}
 										{embedded}
 										autofocus={!embeddedCollapsed}

@@ -29,6 +29,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.datastructures import Headers
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import Response, StreamingResponse
 from starlette_compress import CompressMiddleware
@@ -223,7 +224,6 @@ from open_webui.utils.access_control import has_permission
 from open_webui.utils.access_control.folders import has_folder_write_access
 from open_webui.utils.actions import chat_action as chat_action_handler
 from open_webui.utils.asgi_middleware import AppHTTPMiddleware, BrowserCORSMiddleware
-from open_webui.utils.user_visibility_middleware import UserVisibilityMiddleware
 from open_webui.utils.audit import AuditLevel, AuditLoggingMiddleware, set_audit_model
 from open_webui.utils.auth import (
     create_admin_user,
@@ -295,7 +295,6 @@ from open_webui.utils.tool_approval import (
     resolve_tool_call_output,
 )
 from open_webui.utils.tools import set_machines, set_tool_servers
-from open_webui.utils.spa_static_files import SPAStaticFiles
 
 if SAFE_MODE:
     print('SAFE MODE ENABLED')
@@ -313,6 +312,33 @@ async def emit_chat_list_event(metadata: dict, chat_id: str):
     if event_emitter:
         folder_id = metadata.get('folder_id') or await Chats.get_chat_folder_id(chat_id, metadata.get('user_id'))
         await event_emitter({'type': 'chat:list', 'data': {'chat_id': chat_id, 'folder_id': folder_id}})
+
+
+class SPAStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except (HTTPException, StarletteHTTPException) as ex:
+            if ex.status_code == 404:
+                if path.endswith('.js'):
+                    # Return 404 for javascript files
+                    raise ex
+                else:
+                    return await super().get_response('index.html', scope)
+            else:
+                raise ex
+
+    def file_response(
+        self, full_path: str, stat_result: os.stat_result, scope: dict, status_code: int = 200
+    ) -> Response:
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        if full_path.endswith('.html'):
+            # Stale cached HTML references chunks from an older build
+            response.headers['Cache-Control'] = 'no-cache'
+        elif '/_app/immutable/' in str(full_path).replace(os.sep, '/'):
+            # Content-hashed build output never changes under the same name
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        return response
 
 
 class CORSStaticFiles(StaticFiles):
@@ -772,8 +798,6 @@ if audit_level != AuditLevel.NONE:
         audit_anonymous_requests=ENABLE_AUDIT_ANONYMOUS_REQUESTS,
         max_body_size=MAX_BODY_LOG_SIZE,
     )
-
-app.add_middleware(UserVisibilityMiddleware)
 
 if ENABLE_COMPRESSION_MIDDLEWARE:
     app.add_middleware(CompressMiddleware)

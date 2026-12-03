@@ -455,7 +455,6 @@ async def update_prompt_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='prompt',
-        existing_grants=prompt.access_grants,
     )
 
     await AccessGrants.set_access_grants('prompt', prompt_id, form_data.access_grants, db=db)

@@ -324,7 +324,6 @@ class MCPAppRPCForm(BaseModel):
 
 @router.post('/id/{id}/mcp/app/rpc')
 async def mcp_app_rpc(request: Request, id: str, form_data: MCPAppRPCForm, user=Depends(get_verified_user)):
-    request.state.raw_response = True  # the MCP server's JSON is not ours to sanitise
     server_id = id.removeprefix('server:mcp:')
     if not id.startswith('server:mcp:') or not verify_app_binding(server_id, form_data.tool_name, form_data.binding):
         raise HTTPException(status_code=403, detail='Invalid app binding. Run the tool again.')
@@ -813,7 +812,6 @@ async def update_tool_access_by_id(
         user.role,
         form_data.access_grants,
         resource_type='tool',
-        existing_grants=tools.access_grants,
     )
 
     await AccessGrants.set_access_grants('tool', id, form_data.access_grants, db=db)

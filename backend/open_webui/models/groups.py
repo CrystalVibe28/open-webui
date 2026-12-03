@@ -331,11 +331,7 @@ class GroupTable:
                 if 'query' in filter:
                     stmt = stmt.filter(Group.name.ilike(f'%{filter["query"]}%'))
 
-                if 'member_id' in filter:
-                    stmt = stmt.filter(
-                        Group.id.in_(select(GroupMember.group_id).where(GroupMember.user_id == filter['member_id']))
-                    )
-
+                # When share filter is present, member check is handled in the share logic
                 if 'share' in filter:
                     share_value = filter['share']
                     member_id = filter.get('member_id')
@@ -366,6 +362,13 @@ class GroupTable:
                             stmt = stmt.filter(
                                 Group.id.in_(select(user_group_memberships([member_id], True).c.group_id))
                             )
+
+                else:
+                    # Only apply member_id filter when share filter is NOT present
+                    if 'member_id' in filter:
+                        stmt = stmt.filter(
+                            Group.id.in_(select(user_group_memberships([filter['member_id']], True).c.group_id))
+                        )
 
             result = await db.execute(stmt.order_by(Group.updated_at.desc()))
             rows = result.all()

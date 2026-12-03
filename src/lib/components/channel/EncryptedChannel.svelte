@@ -344,7 +344,7 @@
 					class="flex cursor-pointer list-none items-center gap-2 px-2 py-1.5 font-normal text-base-900 dark:text-base-0 [&::-webkit-details-marker]:hidden"
 				>
 					<ProfileImage
-						src={`${WEBUI_API_BASE_URL}/users/${member.identity.user}/profile/image?channel_id=${encodeURIComponent(channel)}`}
+						src={`${WEBUI_API_BASE_URL}/users/${member.identity.user}/profile/image`}
 						className="size-6 shrink-0 rounded-2xl"
 					/>
 					<span class="min-w-0 flex-1 truncate text-xs font-normal" title={member.name}
