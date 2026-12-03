@@ -220,11 +220,45 @@ Avoid pushing `main`, `dev` or `v*` tags to origin unless those workflows are di
 **Merge notes.** Mirror changes to the default variant's build arguments in upstream `docker.yaml`.
 New upstream workflows are active by default in the fork. Disable unwanted ones in GitHub Actions.
 
+### 10. Manual-only context compaction
+
+`feat/context-compaction-manual-only` · `6907ec820` (2026-12-03)
+`feat(chat): add manual-only context compaction mode` · merged by `e9a0d6649`.
+
+Upstream's single `chat.context_compaction.enable` switch gates both automatic
+compaction and the manual `/compact` command. The owner wants `/compact` without
+automatic compaction. A new key `chat.context_compaction.auto` (default `True`,
+env `ENABLE_CONTEXT_COMPACTION_AUTO`) adds that mode. No schema change or migration.
+
+- `backend/open_webui/utils/context_compaction.py`: `_load_config` reads `auto`
+  (missing means `True`). `split_messages` returns before splitting when it is off,
+  after applying the latest summary checkpoint. Every automatic path in
+  `middleware.py` uses `split_messages`. `compact_chat_branch` (manual) and
+  `apply_summary_checkpoint` still check only `enable`.
+- `backend/open_webui/config.py` adds the env constant and the `DEFAULT_CONFIG` entry,
+  needed when persistent config is disabled.
+- `backend/open_webui/routers/chats.py` maps `ENABLE_CONTEXT_COMPACTION_AUTO`,
+  defaults it to `True` in `ChatConfigForm` and `get_chat_config_values`, and preserves
+  the saved value when an older client omits it.
+- `src/lib/components/admin/Settings/Interface.svelte` adds the switch as the first
+  row under the compaction switch and hides the token threshold and cap when it is off.
+  The `settings.admin.interface.contextCompactionAuto.*` keys exist in en-US and zh-TW.
+- `backend/tests/test_context_compaction_auto.py` covers the gate.
+
+While `auto` is off, per-model or per-user `compact_token_threshold` has no effect.
+Upstream ignores the extra config row. After switching back to upstream, automatic
+compaction resumes whenever `enable` is on.
+
+**Merge notes.** Re-check that every automatic path still goes through
+`split_messages` and that the manual endpoint does not, then check the
+`set_chat_config` preserve set and the compaction block in `Interface.svelte`.
+
 ## Checks after an upstream merge
 
 - Use the repository's `.venv` for Python. Dependency versions are pinned in
   `backend/requirements.txt`. Run the patch 2 test from the repository root:
   `PYTHONPATH=backend .venv/bin/python -m unittest discover -s backend/tests -p test_model_context_window.py`.
+  Run the patch 10 test the same way with `-p test_context_compaction_auto.py`.
   The test creates its own temporary `DATA_DIR`. Imports can take about three minutes.
 - Install frontend dependencies with `npm ci --engine-strict=false`.
   Run `npx prettier --check` on the touched files supported by Prettier.
