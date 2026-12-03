@@ -53,6 +53,7 @@
 	let chatConfig = {
 		CONTEXT_COMPACTION_MODEL: '',
 		ENABLE_CONTEXT_COMPACTION: false,
+		ENABLE_CONTEXT_COMPACTION_AUTO: true,
 		CONTEXT_COMPACTION_TOKEN_THRESHOLD: 80000,
 		CONTEXT_COMPACTION_TOKEN_CAP: 80000,
 		CONTEXT_COMPACTION_RETENTION_PERCENTAGE: 40,
@@ -98,6 +99,7 @@
 		defaultPermissionsPrompt = DEFAULT_TOOL_PERMISSIONS_AUTO_PROMPT;
 		toolSearchEmbeddingModel = TOOL_SEARCH_EMBEDDING_MODEL;
 		chatConfig = settings;
+		chatConfig.ENABLE_CONTEXT_COMPACTION_AUTO ??= true;
 	};
 	let showTaskParameters = false;
 	let visibility: Visibility = { ...($appConfig?.ui?.visibility ?? {}) };
@@ -120,6 +122,7 @@
 		TASK_MODEL_EXTERNAL: $i18n.t('settings.admin.interface.externalTaskModel.label'),
 		TASK_MODEL_PARAMS: $i18n.t('settings.admin.interface.taskModelParameters.label'),
 		ENABLE_CONTEXT_COMPACTION: $i18n.t('settings.admin.interface.contextCompaction.label'),
+		ENABLE_CONTEXT_COMPACTION_AUTO: $i18n.t('settings.admin.interface.contextCompactionAuto.label'),
 		CONTEXT_COMPACTION_MODEL: $i18n.t('settings.admin.interface.contextCompactionModel.label'),
 		CONTEXT_COMPACTION_TOKEN_THRESHOLD: $i18n.t('settings.admin.interface.tokenThreshold.label'),
 		CONTEXT_COMPACTION_TOKEN_CAP: $i18n.t('settings.admin.interface.tokenCap.label'),
@@ -462,6 +465,17 @@
 				</AdminSettingRow>
 
 				{#if chatConfig.ENABLE_CONTEXT_COMPACTION}
+					<AdminSettingRow
+						label={$i18n.t('settings.admin.interface.contextCompactionAuto.label')}
+						description={$i18n.t('settings.admin.interface.contextCompactionAuto.description')}
+						let:labelId
+					>
+						<Switch
+							bind:state={chatConfig.ENABLE_CONTEXT_COMPACTION_AUTO}
+							ariaLabelledbyId={labelId}
+						/>
+					</AdminSettingRow>
+
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.contextCompactionModel.label')}
 						description={$i18n.t('settings.admin.interface.contextCompactionModel.description')}
@@ -488,35 +502,37 @@
 						</SettingsSelect>
 					</AdminSettingField>
 
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.tokenThreshold.label')}
-						description={$i18n.t('settings.admin.interface.tokenThreshold.description')}
-						forId="context-compaction-token-threshold"
-					>
-						<input
-							id="context-compaction-token-threshold"
-							type="number"
-							min="1"
-							step="1"
-							class={inputClass}
-							bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_THRESHOLD}
-						/>
-					</AdminSettingField>
+					{#if chatConfig.ENABLE_CONTEXT_COMPACTION_AUTO}
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.tokenThreshold.label')}
+							description={$i18n.t('settings.admin.interface.tokenThreshold.description')}
+							forId="context-compaction-token-threshold"
+						>
+							<input
+								id="context-compaction-token-threshold"
+								type="number"
+								min="1"
+								step="1"
+								class={inputClass}
+								bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_THRESHOLD}
+							/>
+						</AdminSettingField>
 
-					<AdminSettingField
-						label={$i18n.t('settings.admin.interface.tokenCap.label')}
-						description={$i18n.t('settings.admin.interface.tokenCap.description')}
-						forId="context-compaction-token-cap"
-					>
-						<input
-							id="context-compaction-token-cap"
-							type="number"
-							min="1"
-							step="1"
-							class={inputClass}
-							bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_CAP}
-						/>
-					</AdminSettingField>
+						<AdminSettingField
+							label={$i18n.t('settings.admin.interface.tokenCap.label')}
+							description={$i18n.t('settings.admin.interface.tokenCap.description')}
+							forId="context-compaction-token-cap"
+						>
+							<input
+								id="context-compaction-token-cap"
+								type="number"
+								min="1"
+								step="1"
+								class={inputClass}
+								bind:value={chatConfig.CONTEXT_COMPACTION_TOKEN_CAP}
+							/>
+						</AdminSettingField>
+					{/if}
 
 					<AdminSettingField
 						label={$i18n.t('settings.admin.interface.retainedMessages.label')}

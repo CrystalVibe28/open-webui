@@ -73,7 +73,11 @@ async def split_messages(messages: list[dict], metadata: dict, system_prompt: st
     messages, summary = _apply_latest_summary_checkpoint(messages)
     system_prompt = system_prompt or (get_content_from_message(system_messages[0]) if system_messages else '')
     token_threshold = _resolve_token_threshold(config['token_threshold'], config['token_cap'], metadata)
-    if token_threshold <= 0 or _estimate_request_tokens(messages, system_prompt, summary) <= token_threshold:
+    if (
+        not config['auto']
+        or token_threshold <= 0
+        or _estimate_request_tokens(messages, system_prompt, summary) <= token_threshold
+    ):
         return MessageSplit(system_messages, summary, [], messages)
 
     # A tool loop's messages carry the turn's summary only in the system message.
@@ -215,6 +219,7 @@ async def compact_chat_branch(request, user, chat: Any, model_id: str, models: d
 async def _load_config() -> dict:
     values = await Config.get_many(
         'chat.context_compaction.enable',
+        'chat.context_compaction.auto',
         'chat.context_compaction.token_threshold',
         'chat.context_compaction.token_cap',
         'chat.context_compaction.retention_percentage',
@@ -223,6 +228,7 @@ async def _load_config() -> dict:
     token_threshold = _parse_positive_int(values.get('chat.context_compaction.token_threshold')) or 80000
     return {
         'enable': bool(values.get('chat.context_compaction.enable', False)),
+        'auto': bool(values.get('chat.context_compaction.auto', True)),
         'token_threshold': token_threshold,
         'token_cap': _parse_positive_int(values.get('chat.context_compaction.token_cap')) or token_threshold,
         'retention_percentage': _clamp_retention_percentage(values.get('chat.context_compaction.retention_percentage')),

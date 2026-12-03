@@ -3742,6 +3742,8 @@
 	"settings.admin.interface.availableVariables.label": "可用變數",
 	"settings.admin.interface.contextCompaction.description": "當對話上下文增長過大時，摘要較早的對話記錄。",
 	"settings.admin.interface.contextCompaction.label": "上下文精簡",
+	"settings.admin.interface.contextCompactionAuto.description": "超過 Token 門檻時自動精簡較早的訊息。關閉後僅能在對話中使用 /compact 手動精簡。",
+	"settings.admin.interface.contextCompactionAuto.label": "自動精簡",
 	"settings.admin.interface.contextCompactionModel.description": "選擇專用於上下文精簡摘要的模型。「目前模型」將跟隨目前作用中的對話模型。",
 	"settings.admin.interface.contextCompactionModel.label": "上下文精簡模型",
 	"settings.admin.interface.contextCompactionPrompt.description": "控制將較早訊息重寫為即時累計摘要的方式。",
