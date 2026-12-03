@@ -73,6 +73,7 @@ router = APIRouter()
 CHAT_CONFIG_KEYS = {
     'CONTEXT_COMPACTION_MODEL': 'chat.context_compaction.model',
     'ENABLE_CONTEXT_COMPACTION': 'chat.context_compaction.enable',
+    'ENABLE_CONTEXT_COMPACTION_AUTO': 'chat.context_compaction.auto',
     'CONTEXT_COMPACTION_TOKEN_THRESHOLD': 'chat.context_compaction.token_threshold',
     'CONTEXT_COMPACTION_TOKEN_CAP': 'chat.context_compaction.token_cap',
     'CONTEXT_COMPACTION_RETENTION_PERCENTAGE': 'chat.context_compaction.retention_percentage',
@@ -263,6 +264,7 @@ async def get_folder_unread_counts(user_id: str, db: AsyncSession | None = None)
 class ChatConfigForm(BaseModel):
     CONTEXT_COMPACTION_MODEL: str | None = ''
     ENABLE_CONTEXT_COMPACTION: bool
+    ENABLE_CONTEXT_COMPACTION_AUTO: bool = True
     CONTEXT_COMPACTION_TOKEN_THRESHOLD: int | None = None
     CONTEXT_COMPACTION_TOKEN_CAP: int | None = None
     CONTEXT_COMPACTION_RETENTION_PERCENTAGE: int | None = None
@@ -328,6 +330,7 @@ class CompactChatForm(BaseModel):
 async def get_chat_config_values() -> dict:
     values = await Config.get_many(*CHAT_CONFIG_KEYS.values(), 'rag.embedding_model')
     config = {field: values[storage_key] for field, storage_key in CHAT_CONFIG_KEYS.items() if storage_key in values}
+    config.setdefault('ENABLE_CONTEXT_COMPACTION_AUTO', True)
     if config.get('CONTEXT_COMPACTION_MODEL') is None:
         config['CONTEXT_COMPACTION_MODEL'] = ''
     if config.get('CONTEXT_COMPACTION_TOKEN_CAP') is None:
@@ -980,6 +983,7 @@ async def set_chat_config(form_data: ChatConfigForm, user=Depends(get_admin_user
         if (
             field
             in {
+                'ENABLE_CONTEXT_COMPACTION_AUTO',
                 'TOOL_SEARCH_ENGINE',
                 'TOOL_SEARCH_LIST_TOOLS',
                 'ENABLE_TOOL_PERMISSIONS_AUTO',
