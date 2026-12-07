@@ -629,11 +629,20 @@
 	const statusContextUsage = writable<any>(null);
 	$: statusContextUsage.set(contextUsage ?? getLocalContextUsage(history, $settings?.system ?? ''));
 
-	const formatTokenCount = (value: number) => {
-		const unit = value >= 999_500 ? 1_000_000 : value >= 1_000 ? 1_000 : 1;
-		if (unit === 1) return String(value);
-		const scaled = value / unit;
-		return Number(scaled.toFixed(scaled >= 10 ? 0 : 1)) + (unit === 1_000 ? 'k' : 'm');
+	const TOKEN_UNITS = ['', 'k', 'm', 'b'];
+	const formatTokenCount = (tokens: number) => {
+		let value = Math.round(tokens);
+		let unit = 0;
+		while (value >= 1000 && unit < TOKEN_UNITS.length - 1) {
+			value /= 1000;
+			unit += 1;
+		}
+		value = Number(value.toPrecision(3));
+		if (value >= 1000 && unit < TOKEN_UNITS.length - 1) {
+			value /= 1000;
+			unit += 1;
+		}
+		return `${value}${TOKEN_UNITS[unit]}`;
 	};
 
 	$: meterModel =
@@ -650,15 +659,16 @@
 		usedTokens > 0
 			? (usedTokens / contextWindow) * 100
 			: null;
-	$: meterLabel =
-		usagePercent === null
-			? ''
-			: `${$i18n.t('Context window')}: ${Math.round(usagePercent)}% · ${$i18n.t(
-					'{{tokens}} tokens',
-					{
-						tokens: `${formatTokenCount(usedTokens)} / ${formatTokenCount(contextWindow)}`
-					}
-				)}`;
+	$: usedPercent = usagePercent === null ? 0 : Math.round(usagePercent);
+	$: usagePercentText = $i18n.t('Used {{usedPercent}}% ({{remainingPercent}}% remaining)', {
+		usedPercent,
+		remainingPercent: Math.max(0, 100 - usedPercent)
+	});
+	$: usageTokensText = $i18n.t('Used {{inputTokens}} / {{contextWindow}} tokens', {
+		inputTokens: formatTokenCount(usedTokens),
+		contextWindow: formatTokenCount(contextWindow)
+	});
+	const usageTooltipId = `context-usage-${uuidv4()}`;
 
 	const getCommand = () => {
 		const chatInput = document.getElementById(inputId);
@@ -3050,28 +3060,48 @@
 								<div class="self-end flex space-x-1 mr-1 min-w-0 gap-[0.03125rem]">
 									{#if $models !== null}
 										{#if usagePercent !== null}
-											<Tooltip content={meterLabel} className="flex shrink-0 items-center">
+											<Tooltip elementId={usageTooltipId} className="flex shrink-0">
 												<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard focus opens the usage tooltip.) -->
-												<svg
-													role="img"
+												<span
+													role="meter"
 													tabindex="0"
-													aria-label={meterLabel}
-													class="app-icon-muted size-4 -rotate-90 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-400 dark:focus-visible:outline-base-500"
-													viewBox="0 0 20 20"
-													fill="none"
-													stroke="currentColor"
-													stroke-width="2"
+													aria-valuemin="0"
+													aria-valuemax="100"
+													aria-valuenow={Math.min(usedPercent, 100)}
+													aria-label={$i18n.t('Context Window')}
+													aria-valuetext={`${usagePercentText}. ${usageTokensText}.`}
+													class="app-icon-muted flex size-[1.875rem] shrink-0 cursor-default select-none items-center justify-center rounded-full outline-hidden [-webkit-tap-highlight-color:transparent] hover:bg-base-100/40 focus-visible:bg-base-100/40 dark:hover:bg-base-800/40 dark:focus-visible:bg-base-800/40"
 												>
-													<circle cx="10" cy="10" r="8" class="opacity-20" />
-													<circle
-														cx="10"
-														cy="10"
-														r="8"
-														stroke-linecap="round"
-														stroke-dasharray="50.27"
-														stroke-dashoffset={50.27 * (1 - Math.min(usagePercent, 100) / 100)}
-													/>
-												</svg>
+													<svg
+														class="size-4 -rotate-90"
+														viewBox="0 0 20 20"
+														fill="none"
+														stroke="currentColor"
+														stroke-width="2"
+														aria-hidden="true"
+													>
+														<circle cx="10" cy="10" r="8" class="opacity-20" />
+														<circle
+															cx="10"
+															cy="10"
+															r="8"
+															stroke-linecap="round"
+															stroke-dasharray="50.27"
+															stroke-dashoffset={50.27 * (1 - Math.min(usagePercent, 100) / 100)}
+														/>
+													</svg>
+												</span>
+
+												<div
+													slot="tooltip"
+													id={usageTooltipId}
+													dir="auto"
+													class="text-center text-xs leading-4 tabular-nums"
+												>
+													<div class="font-medium">{$i18n.t('Context Window:')}</div>
+													<div class="text-base-100">{usagePercentText}</div>
+													<div class="text-base-100">{usageTokensText}</div>
+												</div>
 											</Tooltip>
 										{/if}
 										<div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]">
