@@ -164,24 +164,31 @@ and default metadata. Re-check upstream's base lookup and the editor grid placem
 
 `feat/context-window-usage-indicator` · `5c97197e9` (2026-12-03)
 `feat(chat): add context window usage indicator` · merged by `811d5a97b`.
+`80f4f7992` (2026-12-07) `fix(chat): restore the context window usage tooltip format` · merged by `6b64455d9`.
 
-Only `src/lib/components/chat/MessageInput.svelte` changes. The ring left of
+`src/lib/components/chat/MessageInput.svelte` holds the logic. The ring left of
 the model selector divides `$statusContextUsage.tokens` (the same count as
 `/status`, latest provider-reported input plus output plus a live estimate) by
 the request model's `info.meta.context_window`. It uses `selectedModelIds` to
 honor `@model` and appears only for exactly one non-router model
 (`owned_by !== 'router'`) with a positive window and positive tokens.
-Local `formatTokenCount` formats counts. The tooltip and accessible label use
-the existing keys `Context window` and `{{tokens}} tokens`.
+Local `formatTokenCount` formats counts with three significant digits, as before the reset.
+The tooltip restores the pre-reset three lines and keys `Context Window`, `Context Window:`,
+`Used {{usedPercent}}% ({{remainingPercent}}% remaining)` and
+`Used {{inputTokens}} / {{contextWindow}} tokens`, added to en-US and zh-TW only.
+The ring sits in a non-clickable `role="meter"` span styled like the `More` button
+(`size-[1.875rem]`, gray hover and focus-visible background, no outline or tap highlight).
+The upstream keys `Context window` and `{{tokens}} tokens` lack a zh-TW translation.
 
 Upstream's usage tracking replaces the pre-reset backend checkpoints in
 `middleware.py`, `modelContextUsage.ts`, roughly 80 `Chat.svelte` call sites
-and four locale keys. Manual `/compact` keeps the old count until the next
+and the pre-reset locale keys in every language. Manual `/compact` keeps the old count until the next
 reply. Without provider usage, the estimate excludes the model system prompt
 and tool schemas. After switching models, the count was measured with the previous model.
 
 **Merge notes.** Check `statusContextUsage`, `selectedModelIds` and the
-`{#if $models !== null}` block next to `ModelSelector`.
+`{#if $models !== null}` block next to `ModelSelector`. Re-check the `More` button
+classes and that upstream locale changes keep the four keys in en-US and zh-TW.
 
 ### 4. Fork version suffix
 
