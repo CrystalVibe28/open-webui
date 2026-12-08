@@ -56,3 +56,4 @@ jobs:
           build-args: |
             BUILD_HASH=${{ github.sha }}
             BUILD_CHANNEL=main
+            NODE_OPTIONS=--max-old-space-size=12288
