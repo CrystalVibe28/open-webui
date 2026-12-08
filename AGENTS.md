@@ -94,8 +94,10 @@ release merge commit in `crystalvibe28/main`. See patch 4 for the three fields t
    switch to `crystalvibe28/fix` and run `git merge --ff-only crystalvibe28/main` first.
 2. Commit the change on its branch. Keep one commit per fix.
 3. Switch to `crystalvibe28/main` and run `git merge --no-ff <branch>`.
-4. For conflicts, use upstream code as the base and re-apply the patch intent
-   before completing the merge. Do not run local tests or builds on this host unless asked.
+4. Treat upstream's implementation as the base and layer the patch on top. Never alter
+   upstream's own design or patterns just to fit or stay compatible with a patch; if a
+   patch does not fit cleanly, re-implement the patch against upstream instead. Do not
+   run local tests or builds on this host unless asked.
 5. Keep the branch and update this guide.
 
 ## Merging an upstream release
@@ -120,9 +122,11 @@ outside the release process.
 
 ### Phase 2 — integrate and verify
 
-1. After the owner responds to any conflicts, integrate the full upstream release
-   and preserve every active patch. Re-apply the necessary customization to
-   upstream's latest implementation, including when both sides changed the same feature.
+1. After the owner responds to any conflicts, take upstream's latest implementation as
+   the base and layer every active patch on top. Do not alter upstream's implementation
+   or patterns just to fit or keep compatibility with an old patch; re-implement the
+   patch against upstream's new design whenever adapting it cleanly is awkward,
+   including when both sides changed the same feature.
 2. Avoid wholesale conflict resolutions that discard either side's intent. Keep
    unrelated changes out of the merge.
 3. Apply the owner-specified suffix in all three version fields. Preserve the fork
