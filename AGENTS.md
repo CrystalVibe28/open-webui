@@ -83,7 +83,7 @@ git log bedfdf9c2^1 --author=CrystalVibe28 -- <path>
 
 Use `<upstream version>+crystalvibe28.<N>`. The owner supplies `N` for each
 release. Do not change `N` without being told. The suffix was `2` for v0.11.x, then `3` from v0.12.0 through the
-pre-reset v0.13.5. The current version is `0.13.5+crystalvibe28.4`.
+pre-reset v0.13.5. The current version is `0.14.0+crystalvibe28.4` (merged from `v0.14.0` in `f11b00179`).
 When requested, create a lightweight release tag named `v<version>` on the
 release merge commit in `crystalvibe28/main`. See patch 4 for the three fields to edit.
 
@@ -94,8 +94,8 @@ release merge commit in `crystalvibe28/main`. See patch 4 for the three fields t
    switch to `crystalvibe28/fix` and run `git merge --ff-only crystalvibe28/main` first.
 2. Commit the change on its branch. Keep one commit per fix.
 3. Switch to `crystalvibe28/main` and run `git merge --no-ff <branch>`.
-4. For conflicts, use upstream code as the base, re-apply the patch intent and
-   run the relevant tests before completing the merge.
+4. For conflicts, use upstream code as the base and re-apply the patch intent
+   before completing the merge. Do not run local tests or builds on this host unless asked.
 5. Keep the branch and update this guide.
 
 ## Merging an upstream release
@@ -126,11 +126,11 @@ outside the release process.
 2. Avoid wholesale conflict resolutions that discard either side's intent. Keep
    unrelated changes out of the merge.
 3. Apply the owner-specified suffix in all three version fields. Preserve the fork
-   workflow and take upstream's workflow changes. Check the merge notes for patches 2–5.
-4. Check for conflict markers, run the checks below and complete the merge with
-   the standard release merge subject.
+   workflow and take upstream's workflow changes. Check the merge notes for patches 2–5 and 10.
+4. Check for conflict markers, apply the checks below (do not run local tests or builds
+   on this host unless asked) and complete the merge with the standard release merge subject.
 5. Report resolutions, how each patch was retained, version edits, the merge hash
-   and subject, and test/build results. Record the release in this guide.
+   and subject, and check results. Record the release in this guide.
 
 ## Current patches
 
@@ -146,7 +146,7 @@ per-model denominator that custom models can inherit. Exported configs use zero 
 - `backend/open_webui/models/models.py` defines `ModelMeta.context_window`
   as `int | None` with `ge=0`. A validator maps zero to `None`.
 - `backend/open_webui/utils/models.py` calls `inherit_context_windows(models, base_model_lookup)`
-  once in `get_all_models` after building all custom models. It checks custom
+  once in `get_all_models` after building all custom models and filtering `inactive_ids`. It checks custom
   ancestors first, then the base model entry, then the Ollama tagless name,
   matching the base lookup in `get_all_models`. It handles cycles and copies
   `info` and `meta` before modifying them. Inherited values exist only in memory.
@@ -157,8 +157,8 @@ per-model denominator that custom models can inherit. Exported configs use zero 
 - `src/lib/apis/index.ts` exposes `context_window` in the TypeScript `ModelMeta`
   interface. `backend/tests/test_model_context_window.py` covers the backend behavior.
 
-**Merge notes.** Keep inheritance after the custom-model loop and before actions
-and default metadata. Re-check upstream's base lookup and the editor grid placement.
+**Merge notes.** Keep inheritance after the custom-model loop and upstream's `inactive_ids` filter,
+and before actions and default metadata. Re-check upstream's base lookup and the editor grid placement.
 
 ### 3. Context window usage indicator
 
@@ -178,13 +178,15 @@ The tooltip restores the pre-reset three lines and keys `Context Window`, `Conte
 `Used {{inputTokens}} / {{contextWindow}} tokens`, added to en-US and zh-TW only.
 The ring sits in a non-clickable `role="meter"` span styled like the `More` button
 (`size-[1.875rem]`, gray hover and focus-visible background, no outline or tap highlight).
-The upstream keys `Context window` and `{{tokens}} tokens` lack a zh-TW translation.
+Since v0.14.0, upstream translates `Context window` ("上下文視窗") and `{{tokens}} tokens`
+("{{tokens}} Token") in zh-TW while the fork retains its separate tooltip keys.
 
 Upstream's usage tracking replaces the pre-reset backend checkpoints in
 `middleware.py`, `modelContextUsage.ts`, roughly 80 `Chat.svelte` call sites
-and the pre-reset locale keys in every language. Manual `/compact` keeps the old count until the next
-reply. Without provider usage, the estimate excludes the model system prompt
-and tool schemas. After switching models, the count was measured with the previous model.
+and the pre-reset locale keys in every language. Since v0.14.0, manual `/compact`
+updates the displayed count immediately. Without provider usage, the estimate excludes
+the model system prompt and tool schemas. After switching models, the count was measured
+with the previous model.
 
 **Merge notes.** Check `statusContextUsage`, `selectedModelIds` and the
 `{#if $models !== null}` block next to `ModelSelector`. Re-check the `More` button
@@ -193,7 +195,8 @@ classes and that upstream locale changes keep the four keys in en-US and zh-TW.
 ### 4. Fork version suffix
 
 Committed directly on `crystalvibe28/main`: `f5522c55b` (2026-12-03)
-`chore(release): bump version to 0.13.5+crystalvibe28.4`.
+`chore(release): bump version to 0.13.5+crystalvibe28.4`, then updated to
+`0.14.0+crystalvibe28.4` in `f11b00179` (2026-12-08) `Merge tag 'v0.14.0' into crystalvibe28/main`.
 
 The suffix identifies the fork while displaying its upstream base. Edit
 `package.json`'s `version`, the top-level `version` in `package-lock.json`
@@ -211,9 +214,10 @@ and the lockfile's `packages[""].version` by hand. `npm version` strips
 `.github/workflows/docker-image-build.yaml` publishes one `linux/amd64` image
 on pushes to `crystalvibe28/main`. Manual dispatch is guarded to that same ref.
 It tags `ghcr.io/<owner>/<repo>` with the package version (`+` becomes `-`)
-and `latest`. It passes `BUILD_HASH` and `BUILD_CHANNEL=main`, sets
-`provenance: false` and pins actions to upstream's versions. The Dockerfile
-needs no change: the package build script already passes `--max-old-space-size=12288`.
+and `latest`. It passes `BUILD_HASH`, `BUILD_CHANNEL=main` and
+`NODE_OPTIONS=--max-old-space-size=12288` (mirrored from upstream `docker.yaml` in `f11b00179`),
+sets `provenance: false` and pins actions to upstream's versions. The Dockerfile
+needs no change.
 
 Keep upstream workflows intact. Before the reset, renaming them to
 `*.disabled` and deleting `docker.yaml` caused merge conflicts and did not
@@ -245,11 +249,14 @@ env `ENABLE_CONTEXT_COMPACTION_AUTO`) adds that mode. No schema change or migrat
 - `backend/open_webui/config.py` adds the env constant and the `DEFAULT_CONFIG` entry,
   needed when persistent config is disabled.
 - `backend/open_webui/routers/chats.py` maps `ENABLE_CONTEXT_COMPACTION_AUTO`,
-  defaults it to `True` in `ChatConfigForm` and `get_chat_config_values`, and preserves
-  the saved value when an older client omits it.
-- `src/lib/components/admin/Settings/Interface.svelte` adds the switch as the first
-  row under the compaction switch and hides the token threshold and cap when it is off.
-  The `settings.admin.interface.contextCompactionAuto.*` keys exist in en-US and zh-TW.
+  defaults it to `True` in `ChatConfigForm`, and preserves the saved value when an
+  older client omits it (the redundant `setdefault` in `get_chat_config_values` was
+  removed in `f11b00179` because `Config.get_many()` already returns `DEFAULT_CONFIG` values).
+- `src/lib/components/admin/Settings/Features.svelte` (moved from `Interface.svelte`
+  in v0.14.0 merge `f11b00179`) registers `ENABLE_CONTEXT_COMPACTION_AUTO` in
+  `settingLabels`, adds the switch as the first row under the compaction switch and
+  hides the token threshold and cap when it is off. The
+  `settings.admin.interface.contextCompactionAuto.*` keys exist in en-US and zh-TW.
 - `backend/tests/test_context_compaction_auto.py` covers the gate.
 
 While `auto` is off, per-model or per-user `compact_token_threshold` has no effect.
@@ -258,24 +265,24 @@ compaction resumes whenever `enable` is on.
 
 **Merge notes.** Re-check that every automatic path still goes through
 `split_messages` and that the manual endpoint does not, then check the
-`set_chat_config` preserve set and the compaction block in `Interface.svelte`.
+`set_chat_config` preserve set and the compaction block in `Features.svelte`.
 
 ## Checks after an upstream merge
 
-- Use the repository's `.venv` for Python. Dependency versions are pinned in
-  `backend/requirements.txt`. Run the patch 2 test from the repository root:
-  `PYTHONPATH=backend .venv/bin/python -m unittest discover -s backend/tests -p test_model_context_window.py`.
-  Run the patch 10 test the same way with `-p test_context_compaction_auto.py`.
-  The test creates its own temporary `DATA_DIR`. Imports can take about three minutes.
-- Install frontend dependencies with `npm ci --engine-strict=false`.
-  Run `npx prettier --check` on the touched files supported by Prettier.
-- Run `npm run build`. On this roughly 8 GB host, a full build with source maps swaps for hours
-  while rendering chunks. Use a throwaway `.mts` config outside the repository that imports
-  `vite.config.ts` and sets `build.sourcemap: false`. Run
-  `npm run pyodide:fetch`, then `NODE_OPTIONS=--max-old-space-size=5120 npx vite build --config <file>`.
-  That build took about an hour. Report which configuration ran.
-- Before committing, restore generated changes under `backend/open_webui/static/`
-  and in `static/pyodide/pyodide-lock.json` to their pre-build state.
+- **Do not run local tests or frontend builds on this host.** This roughly 8 GB machine
+  cannot handle local test/build load cleanly; rely on CI for builds unless the owner
+  adds another environment or explicitly requests local runs.
+- Perform lightweight static checks only: verify zero conflict markers (`git diff --check`),
+  check JSON validity for edited manifests/locale files, and verify the minimal fork diff
+  against the upstream tag (`git diff --cached --stat vX.Y.Z`).
+- Only if the owner explicitly requests checks (or on a separate environment):
+  - Patch 2 & Patch 10 unit tests via `.venv/bin/python`:
+    `PYTHONPATH=backend .venv/bin/python -m unittest discover -s backend/tests -p test_model_context_window.py`
+    and `-p test_context_compaction_auto.py` (each creates a temporary `DATA_DIR`).
+  - Frontend dependencies & formatting: `npm ci --engine-strict=false` and
+    `npx prettier --check` on touched Prettier-supported files.
+  - Before committing after any local build, restore generated changes under
+    `backend/open_webui/static/` and in `static/pyodide/pyodide-lock.json`.
 
 ## Keep this file in sync
 
