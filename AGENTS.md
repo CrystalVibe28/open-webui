@@ -83,7 +83,7 @@ git log bedfdf9c2^1 --author=CrystalVibe28 -- <path>
 
 Use `<upstream version>+crystalvibe28.<N>`. The owner supplies `N` for each
 release. Do not change `N` without being told. The suffix was `2` for v0.11.x, then `3` from v0.12.0 through the
-pre-reset v0.13.5. The current version is `0.14.0+crystalvibe28.4` (merged from `v0.14.0` in `f11b00179`).
+pre-reset v0.13.5. The current version is `0.14.1+crystalvibe28.4` (merged from `v0.14.1` in `8ddfd5d67`).
 When requested, create a lightweight release tag named `v<version>` on the
 release merge commit in `crystalvibe28/main`. See patch 4 for the three fields to edit.
 
@@ -201,6 +201,7 @@ classes and that upstream locale changes keep the four keys in en-US and zh-TW.
 Committed directly on `crystalvibe28/main`: `f5522c55b` (2026-12-03)
 `chore(release): bump version to 0.13.5+crystalvibe28.4`, then updated to
 `0.14.0+crystalvibe28.4` in `f11b00179` (2026-12-08) `Merge tag 'v0.14.0' into crystalvibe28/main`.
+Updated to `0.14.1+crystalvibe28.4` in `8ddfd5d67` (2026-12-17) `Merge tag 'v0.14.1' into crystalvibe28/main`.
 
 The suffix identifies the fork while displaying its upstream base. Edit
 `package.json`'s `version`, the top-level `version` in `package-lock.json`
