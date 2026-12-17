@@ -169,6 +169,7 @@ and before actions and default metadata. Re-check upstream's base lookup and the
 `feat/context-window-usage-indicator` · `5c97197e9` (2026-12-03)
 `feat(chat): add context window usage indicator` · merged by `811d5a97b`.
 `80f4f7992` (2026-12-07) `fix(chat): restore the context window usage tooltip format` · merged by `6b64455d9`.
+`6153cc6c4` (2026-12-17) `feat(chat): use the model context window in the status panel` · merged by `d66cbe925`.
 
 `src/lib/components/chat/MessageInput.svelte` holds the logic. The ring left of
 the model selector divides `$statusContextUsage.tokens` (the same count as
@@ -184,6 +185,19 @@ The ring sits in a non-clickable `role="meter"` span styled like the `More` butt
 (`size-[1.875rem]`, gray hover and focus-visible background, no outline or tap highlight).
 Since v0.14.0, upstream translates `Context window` ("上下文視窗") and `{{tokens}} tokens`
 ("{{tokens}} Token") in zh-TW while the fork retains its separate tooltip keys.
+Since `6153cc6c4`, the fork's zh-TW `Context Window` and `Context Window:` also use "視窗".
+
+The upstream status panel (`StatusDetails.svelte`, fed by `contextUsage` in `Chat.svelte`)
+divides tokens by the compaction threshold, or shows only a token count when compaction is off.
+The owner wants the model's window there unless automatic compaction is on. `Chat.svelte` keeps
+upstream's result as `baseContextUsage` and, when compaction is off or patch 10's `auto` is off,
+`withModelContextWindow` replaces `threshold` and `percent` with the request model's
+`info.meta.context_window` (routers excluded) and sets `threshold_source: 'context_window'`.
+Without a window, upstream's result stays. `StatusDetails.svelte` then shows
+`Context window {{contextWindow}}` (en-US and zh-TW only) instead of `Compact at {{threshold}}`
+and hides the provider `/ context_length` suffix. The `/compact` suggestion percent follows.
+`backend/open_webui/main.py` reads `chat.context_compaction.auto` in `Config.get_many` and exposes
+it as `features.enable_context_compaction_auto` (`stores/index.ts` types it); missing means on.
 
 Upstream's usage tracking replaces the pre-reset backend checkpoints in
 `middleware.py`, `modelContextUsage.ts`, roughly 80 `Chat.svelte` call sites
@@ -195,6 +209,9 @@ with the previous model.
 **Merge notes.** Check `statusContextUsage`, `selectedModelIds` and the
 `{#if $models !== null}` block next to `ModelSelector`. Re-check the `More` button
 classes and that upstream locale changes keep the four keys in en-US and zh-TW.
+Re-check that `contextUsage` in `Chat.svelte` still wraps upstream's result, the
+`Compact at` block in `StatusDetails.svelte`, the `get_many` key list and `features` entry
+in `main.py`, and the `Context window {{contextWindow}}` key.
 
 ### 4. Fork version suffix
 
@@ -271,6 +288,7 @@ compaction resumes whenever `enable` is on.
 **Merge notes.** Re-check that every automatic path still goes through
 `split_messages` and that the manual endpoint does not, then check the
 `set_chat_config` preserve set and the compaction block in `Features.svelte`.
+Patch 3 reads this key through `features.enable_context_compaction_auto` in `main.py`.
 
 ## Checks after an upstream merge
 
