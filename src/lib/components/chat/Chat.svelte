@@ -502,9 +502,39 @@
 		atSelectedModel?.id ?? selectedModels.find((id) => id),
 		$models ?? []
 	);
-	$: contextUsage =
+	$: baseContextUsage =
 		getContextUsage(history, $settings?.system ?? '', contextThreshold, contextWindow) ??
 		(contextCompactionEnabled ? serverContextUsage : null);
+
+	// Model metadata context window, set in the model editor; routers have none.
+	const getModelContextWindow = (modelId: string | undefined, models: Model[]) => {
+		const model = models.find((item) => item.id === modelId);
+		const value = Number(model?.owned_by !== 'router' ? model?.info?.meta?.context_window : 0);
+		return Number.isSafeInteger(value) && value > 0 ? value : null;
+	};
+
+	const withModelContextWindow = (usage: any, modelWindow: number | null) => {
+		if (!usage || !modelWindow) return usage;
+		const tokens = usage.estimated_tokens || usage.tokens || 0;
+		return {
+			...usage,
+			threshold: modelWindow,
+			percent: Math.max(0, Math.round((tokens / modelWindow) * 100)),
+			threshold_source: 'context_window'
+		};
+	};
+
+	// Without automatic compaction, measure against the model's context window when it is set.
+	$: contextUsage =
+		!contextCompactionEnabled || !($config?.features?.enable_context_compaction_auto ?? true)
+			? withModelContextWindow(
+					baseContextUsage,
+					getModelContextWindow(
+						atSelectedModel?.id ?? selectedModels.find((id) => id),
+						$models ?? []
+					)
+				)
+			: baseContextUsage;
 	$: embeddedHeaderTitle = embeddedTitle || $chatTitle || $i18n.t('Chat');
 
 	let selectedToolIds: string[] = [];
