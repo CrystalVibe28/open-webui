@@ -119,7 +119,11 @@
 	{#if showContextDetails && (hasThreshold || onCompact)}
 		<div class="-mt-1 mb-1 flex min-h-5 items-center gap-3">
 			<span class="min-w-0 flex-1 truncate text-base-500">
-				{#if hasThreshold}
+				{#if hasThreshold && contextUsage.threshold_source === 'context_window'}
+					{$i18n.t('Context window {{contextWindow}}', {
+						contextWindow: formatTokenCount(contextUsage.threshold)
+					})}
+				{:else if hasThreshold}
 					{$i18n.t('Compact at {{threshold}}', {
 						threshold: formatTokenCount(contextUsage.threshold)
 					})}

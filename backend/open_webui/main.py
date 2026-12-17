@@ -2428,6 +2428,7 @@ async def get_app_config(request: Request):
         'comments.enable',
         'notifications.enable',
         'chat.context_compaction.enable',
+        'chat.context_compaction.auto',
         'chat.tool_permissions.enable',
         'chat.tool_permissions.auto.enable',
         'web.search.enable',
@@ -2553,6 +2554,7 @@ async def get_app_config(request: Request):
                     'enable_comments': config.get('comments.enable'),
                     'enable_notifications': config.get('notifications.enable'),
                     'enable_context_compaction': config.get('chat.context_compaction.enable'),
+                    'enable_context_compaction_auto': bool(config.get('chat.context_compaction.auto', True)),
                     'enable_tool_permissions': config.get('chat.tool_permissions.enable'),
                     'enable_tool_permissions_auto': bool(
                         config.get('chat.tool_permissions.enable') and config.get('chat.tool_permissions.auto.enable')
