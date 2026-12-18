@@ -83,7 +83,7 @@ git log bedfdf9c2^1 --author=CrystalVibe28 -- <path>
 
 Use `<upstream version>+crystalvibe28.<N>`. The owner supplies `N` for each
 release. Do not change `N` without being told. The suffix was `2` for v0.11.x, then `3` from v0.12.0 through the
-pre-reset v0.13.5. The current version is `0.14.1+crystalvibe28.4` (merged from `v0.14.1` in `8ddfd5d67`).
+pre-reset v0.13.5. The current version is `0.14.2+crystalvibe28.4` (merged from `v0.14.2` in `46a384672a`).
 When requested, create a lightweight release tag named `v<version>` on the
 release merge commit in `crystalvibe28/main`. See patch 4 for the three fields to edit.
 
@@ -186,6 +186,9 @@ The ring sits in a non-clickable `role="meter"` span styled like the `More` butt
 Since v0.14.0, upstream translates `Context window` ("上下文視窗") and `{{tokens}} tokens`
 ("{{tokens}} Token") in zh-TW while the fork retains its separate tooltip keys.
 Since `6153cc6c4`, the fork's zh-TW `Context Window` and `Context Window:` also use "視窗".
+In v0.14.2 (`46a384672a`), the ring stays immediately before the `ModelSelector` wrapper
+so upstream can narrow the selector when `showMachineSelector` is true. The four tooltip
+keys and the status panel key now have explicit English values, following upstream's en-US format.
 
 The upstream status panel (`StatusDetails.svelte`, fed by `contextUsage` in `Chat.svelte`)
 divides tokens by the compaction threshold, or shows only a token count when compaction is off.
@@ -219,6 +222,7 @@ Committed directly on `crystalvibe28/main`: `f5522c55b` (2026-12-03)
 `chore(release): bump version to 0.13.5+crystalvibe28.4`, then updated to
 `0.14.0+crystalvibe28.4` in `f11b00179` (2026-12-08) `Merge tag 'v0.14.0' into crystalvibe28/main`.
 Updated to `0.14.1+crystalvibe28.4` in `8ddfd5d67` (2026-12-17) `Merge tag 'v0.14.1' into crystalvibe28/main`.
+Updated to `0.14.2+crystalvibe28.4` in `46a384672a` (2026-12-18) `Merge tag 'v0.14.2' into crystalvibe28/main`.
 
 The suffix identifies the fork while displaying its upstream base. Edit
 `package.json`'s `version`, the top-level `version` in `package-lock.json`
